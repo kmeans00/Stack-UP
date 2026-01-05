@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>프로젝트 상세</title>
+    <link rel="stylesheet" href="/css/projectContent.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="project-wrapper">
+    <button class="project-back-btn" onclick="window.location='/project'">×</button>
+
+    <div class="project-content-container">
+        <!-- 좌측 정보 영역 -->
+        <div class="project-left-box">
+            <h2 class="project-title" th:text="${project.pjTitle}">프로젝트 제목</h2>
+
+            <div class="project-info-scroll">
+                <!-- 키워드 -->
+                <div class="project-keywords">
+                    <span class="project-keyword"
+                          th:each="kw : ${#strings.arraySplit(project.pjKeyword, ',')}"
+                          th:text="${kw}">#키워드</span>
+                </div>
+
+                <!-- 상세 정보 -->
+                <div class="project-info">
+                    <p><strong>의뢰인</strong> | <i class="bi bi-person-circle"></i> <span th:text="${project.pjUserId}">작성자아이디</span></p>
+                    <p><strong>시작일</strong> | <span th:text="${project.pjStartDt}">2025.03.24</span></p>
+                    <p><strong>종료일</strong> | <span th:text="${project.pjEndDt}">2025.05.03</span></p>
+                    <p><strong>기간</strong> | <span th:text="${'대략 ' +project.pjDay + '일'}">40일</span></p>
+                    <p><strong>모집인원</strong> | <span class="project-recruit" th:text="${project.pjPn + '명'}">2명</span></p>
+                </div>
+            </div>
+
+            <!-- 버튼 -->
+            <div class="project-btn-wrap">
+                <th:block th:if="${pjOwner}">
+                    <button class="project-btn project-modify-btn"
+                            th:onclick="'location.href=\'/projectModify?pjNum=' + ${project.pjNum} + '\''">수정하기</button>
+                    <button class="project-btn project-delete-btn" onclick="openDeleteModal()">삭제하기</button>
+                    <button class="project-btn project-applicant-btn" onclick="openModal()">지원자 보기</button>
+                </th:block>
+                <th:block th:unless="${pjOwner}">
+                    <th:block th:if="${checkedProject == 0}">
+                        <form th:action="@{/projectApply}" method="post">
+                            <input type="hidden" name="paWriterId" th:value="${project.pjUserId}" />
+                            <input type="hidden" name="paPjNum" th:value="${project.pjNum}" />
+                            <button type="submit" class="project-btn project-apply-btn">지원하기</button>
+                        </form>
+                    </th:block>
+                    <th:block th:if="${checkedProject != 0}">
+                        <button class="project-btn project-apply-btn done-btn" disabled>지원완료</button>
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+
+        <!-- 우측 설명 영역 -->
+        <div class="project-right-box">
+            <h3>프로젝트 설명</h3>
+            <div class="project-description" th:utext="${project.pjContent}">
+                이 프로젝트는 설명입니다.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 지원자 모달 -->
+<div id="applicantModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal()">×</span>
+        <h3 class="modal-title">지원자 목록</h3>
+        <div class="applicant-table-wrapper">
+            <table class="applicant-table">
+                <thead>
+                <tr>
+                    <th>이미지</th>
+                    <th>이름</th>
+                    <th>전화번호</th>
+                    <th>이메일</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="applicant : ${applicants}"
+                    th:attr="data-user-id=${applicant.userId}, data-user-name=${applicant.userName}"
+                    onclick="submitUserForm(this)">
+                    <td>
+                        <img th:if="${applicant.userImg != null}" th:src="@{${applicant.userImg}}" alt="이미지" />
+                        <i th:unless="${applicant.userImg != null}" class="bi bi-person-circle" style="font-size: 40px; color: #333;"></i>
+                    </td>
+                    <td th:text="${applicant.userName}">지원자 이름</td>
+                    <td th:text="${applicant.userTel}">지원자 전화번호</td>
+                    <td th:text="${applicant.userEmail}">지원자 이메일</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 삭제 모달 -->
+<div id="deleteConfirmModal" class="delete-modal-overlay">
+    <div class="delete-modal-box">
+        <span class="delete-modal-close" onclick="closeDeleteModal()">&times;</span>
+        <h5 class="modal-title mb-3">정말 삭제하시겠습니까?</h5>
+        <p class="mb-4 text-muted">삭제 후에는 되돌릴 수 없습니다.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <button class="btn btn-secondary" onclick="closeDeleteModal()">취소</button>
+            <form th:action="@{/projectDelete}" method="get">
+                <input type="hidden" name="pjNum" th:value="${project.pjNum}" />
+                <button type="submit" class="btn btn-danger">삭제</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openModal() {
+        document.getElementById("applicantModal").style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("applicantModal").style.display = "none";
+    }
+
+    function openDeleteModal() {
+        document.getElementById("deleteConfirmModal").style.display = "block";
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("deleteConfirmModal").style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        const deleteModal = document.getElementById("deleteConfirmModal");
+        if (event.target === deleteModal) {
+            deleteModal.style.display = "none";
+        }
+
+        const applicantModal = document.getElementById("applicantModal");
+        if (event.target === applicantModal) {
+            applicantModal.style.display = "none";
+        }
+    }
+
+    function submitUserForm(row) {
+        const userId = row.dataset.userId;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/user';
+
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'userId';
+        hiddenInput.value = userId;
+
+        form.appendChild(hiddenInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
+
+</body>
+</html>

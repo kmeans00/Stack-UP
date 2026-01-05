@@ -1,0 +1,594 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+html {
+    overflow-y: scroll;
+}
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #fff;
+    color: #333;
+    margin: 0;
+    padding-top: 120px;
+    text-decoration: none;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+a {
+    padding: 6px 6px;
+    font-size: 14px;
+    color: #333;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #0095d9;
+    text-decoration: none;
+}
+
+.page-title {
+    font-weight: 600;
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-align: left;
+    color: #222;
+}
+
+.board-write-container {
+    max-width: 700px;
+    margin: 60px auto;
+    padding: 40px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+.board-view-container {
+    max-width: 960px;
+    margin: 60px auto;
+    padding: 40px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+.board-main-container {
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+.board-form-group {
+    margin-bottom: 25px;
+}
+
+.board-form-group label {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.board-btn-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.board-submit-btn,
+.board-cancel-btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: background 0.3s ease;
+}
+
+.board-submit-btn {
+    background-color: #333;
+    color: #fff;
+}
+
+.board-submit-btn:hover {
+    background-color: #000;
+}
+
+.board-cancel-btn {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+.board-cancel-btn:hover {
+    background-color: #ccc;
+}
+
+#toolbar-container {
+    border: 1px solid #ccc;
+    border-radius: 6px 6px 0 0;
+    background-color: #f8f8f8;
+    padding: 8px;
+}
+
+#editor-container {
+    height: 300px;
+    border: 1px solid #ccc;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background-color: #fff;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+.search-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.search-form {
+    display: flex;
+    border: 1px solid #ccc;
+    border-radius: 30px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 400px;
+    height: 40px;
+    background-color: #fff;
+}
+
+.search-input {
+    flex: 1;
+    border: none;
+    padding: 0 16px;
+    font-size: 14px;
+    outline: none;
+    background-color: transparent;
+}
+
+.search-btn {
+    width: 45px;
+    border: none;
+    background-color: transparent;
+    color: #333;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-btn:hover {
+    color: #55C1D9;
+}
+
+.write-btn.sky {
+    background-color: #55C1D9;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.write-btn.sky:hover {
+    background-color: #2d8ea6;
+}
+
+.post-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 14px;
+    overflow: hidden;
+}
+
+.post-table th {
+    padding: 12px 12px;
+    border-bottom: 1px solid #eee;
+    text-align: center;
+    color: #333;
+    background-color: #f8f8f8;
+    font-weight: 600;
+}
+
+.post-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    color: #333;
+}
+
+.label {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 9px;
+    border-radius: 4px;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.label.hot {
+    background-color: #d32f2f;
+}
+
+.label.admin {
+    background-color: #ff9800;
+}
+
+.label.company {
+    background-color: #3870fa;
+}
+
+.pagination {
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 30px;
+}
+
+.page-arrow {
+    padding: 6px 12px;
+    font-size: 24px;
+    color: #333;
+}
+
+.page-number {
+    padding: 6px 12px;
+    font-size: 14px;
+    color: #333;
+}
+
+.page-number.active {
+    background-color: #333;
+    border: 1px;
+    border-color: #333;
+    border-radius: 100px;
+    color: #fff;
+}
+
+.page-number:hover {
+    color: #0095d9;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.post-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #222;
+}
+
+.post-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    color: #222;
+}
+
+.post-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 20px;
+    color: #666;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 10px 0;
+}
+
+.post-content {
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.post-stats {
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    margin-top: 15px;
+    color: #444;
+}
+
+.board-edit-btn {
+    background-color: #55C1D9;
+    color: white;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+
+.board-edit-btn:hover {
+    background-color: #35aac8;
+    color: white;
+}
+
+.board-delete-btn {
+    background-color: #F48C8C;
+    color: white;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+
+.board-delete-btn:hover {
+    background-color: #d87373;
+    color: white;
+}
+
+.board-cancel-modal-btn {
+    background-color: #e0e0e0;
+    color: #333;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+
+.board-cancel-modal-btn:hover {
+    background-color: #ccc;
+}
+
+.custom-modal {
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    background-color: #fff;
+    padding: 10px 0;
+}
+
+.modal-title {
+    font-size: 18px;
+    color: #d9534f;
+}
+
+.modal-body p {
+    font-size: 16px;
+    margin-bottom: 0;
+    color: #444;
+}
+
+.modal-footer button {
+    min-width: 80px;
+}
+
+.custom-close {
+    filter: invert(42%) sepia(76%) saturate(489%) hue-rotate(312deg) brightness(92%) contrast(88%);
+}
+
+.board-list-back-btn {
+    background-color: #e0e0e0;
+    color: #333;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+
+.board-list-back-btn:hover {
+    background-color: #ccc;
+    color: #333;
+}
+
+.comment-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.comment-form input[type="text"] {
+    flex: 1;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.comment-form button {
+    padding: 10px 16px;
+    background-color: #333;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.comment-form button:hover {
+    background-color: #000;
+}
+
+.comment-section {
+    margin-top: 20px;
+}
+
+.comment {
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.profile-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.comment-actions {
+    margin-top: 8px;
+}
+
+.comment-actions button {
+    font-size: 13px;
+    margin-right: 8px;
+    background-color: #e0e0e0;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+.comment-actions button:hover {
+    background-color: #ccc;
+}
+
+/* 댓글 헤더 (작성자 정보 + 삭제 버튼 줄 맞춤) */
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+/* 아이콘 정렬 */
+.profile-icon {
+    font-size: 24px;
+    color: #aaa;
+}
+
+/* 작성자명 + 날짜 */
+.comment-writer {
+    font-weight: 500;
+    color: #222;
+}
+
+.comment-date {
+    font-size: 13px;
+    color: #999;
+}
+
+/* 댓글 본문 */
+.comment-content {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.6;
+    margin-left: 32px;
+}
+
+.like-btn {
+    background-color: transparent;
+    border: none;
+    font-size: 18px;
+    color: #666;
+    cursor: pointer;
+    transition: color 0.3s ease, transform 0.2s ease;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.like-count {
+    font-weight: normal !important;
+    font-size: 14px;
+    color: #333;
+}
+
+.like-wrapper {
+    cursor: pointer;
+}
+
+.like-btn.like-bounce {
+    animation: bounce 0.3s ease-in-out;
+}
+
+@keyframes bounce {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.2); }
+    60% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+}
+
+.like-wrapper.liked {
+    color: #dc3545; /* Bootstrap 빨간색 */
+}
+
+.like-wrapper.liked .like-btn {
+    color: #dc3545;
+}
+
+.like-wrapper.liked .like-label {
+    color: #dc3545;
+}
+
+.like-wrapper.liked .like-count {
+    font-weight: normal;
+    color: #dc3545;
+}
+
+.invalid-feedback {
+    text-align: left;
+    font-size: 13px;
+    color: #dc3545;
+    padding-left: 5px;
+    margin-top: 5px;
+}
+
+#editor-container.is-invalid {
+    border: 1px solid #dc3545;
+    border-radius: 0.375rem;
+}
+
+a,
+a:link,
+a:visited,
+a:hover,
+a:active {
+    text-decoration: none !important;
+}
+
+.nav_community {
+    color: #ffc107 !important;      /* 강조 색상 (노랑) */
+    font-weight: bold;
+}
+
+.nav_community {
+    color: #ffc107 !important;      /* 강조 색상 (노랑) */
+    font-weight: bold;
+}

@@ -1,0 +1,104 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.ea-body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #fff;
+    color: #333;
+    padding: 30px;
+    margin: 0;
+}
+
+.ea-title {
+    font-weight: 600;
+    font-size: 2.2rem;
+    color: #222;
+    margin-bottom: 40px;
+    text-align: left;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.ea-list-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 30px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+    border: none;
+}
+
+#ea-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ea-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ea-card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.ea-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    gap: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    border: 1px solid #eee;
+}
+
+.ea-dday {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background-color: #6c757d;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-align: center;
+    width: 100px;
+}
+
+.ea-dday-warning {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.ea-dday-danger {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.ea-content {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 강조 nav */
+.nav_sc {
+    color: #ffc107 !important;
+    font-weight: bold;
+}

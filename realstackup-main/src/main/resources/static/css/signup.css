@@ -1,0 +1,118 @@
+body {
+    font-family: 'Pretendard', sans-serif;
+    background-color: #fff;
+    color: #2b2b2b;
+}
+
+.signup-container {
+    max-width: 600px;
+}
+/* 인증 버튼 */
+.check-btn {
+    background-color: #2a5d84;
+    color: white;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.check-btn:hover {
+    background-color: #1e4564;
+}
+
+/* 회원가입 버튼 */
+.signup-btn {
+    background-color: #2a5d84;
+    color: white;
+    font-weight: bold;
+    transition: background-color 0.2s ease;
+}
+
+.signup-btn:hover {
+    background-color: #1e4564;
+}
+
+/* 셀렉트 박스 */
+select {
+    border: 1.2px solid #2a5d84;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #2b2b2b;
+    width: 200px;
+}
+
+/* 전화번호 입력 */
+.phone-input-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tel-input {
+    width: 30%;
+}
+
+.email-input {
+    width: 30%;
+    flex: auto;
+}
+
+.dash {
+    font-size: 1.2rem;
+    font-weight: bold;
+    width: 20px;
+    text-align: center;
+}
+
+#userEmailId,
+#userEmailDomain {
+    flex: 1;
+    min-width: 0;
+}
+
+#userEmailDomain[readonly] {
+    background-color: #f3f7fc;
+}
+
+/* 오류 상태 input 박스 스타일 */
+.input-box.is-invalid {
+    border-color: #dc3545;
+    background-color: #fff6f6;
+}
+
+/* 오류 메시지 */
+.invalid-feedback {
+    text-align: left;
+    font-size: 13px;
+    color: #dc3545;
+    padding-left: 5px;
+    margin-top: 5px;
+}
+
+/* 성공 상태 input 박스 스타일 */
+.input-box.is-valid {
+    border-color: #2a5d84;
+    background-color: #f0fcff;
+}
+
+/* 성공 메시지 */
+.valid-feedback {
+    text-align: left;
+    font-size: 13px;
+    color: #1e4564;
+    padding-left: 5px;
+    margin-top: 5px;
+}
+
+/* 오류 상태 form-check */
+.input-check.form-check {
+    border-color: #dc3545;
+}
+
+/* 오류 메시지 */
+.form-check-feedback {
+    text-align: left;
+    font-size: 13px;
+    color: #dc3545;
+    padding-left: 5px;
+    margin-top: 5px;
+}

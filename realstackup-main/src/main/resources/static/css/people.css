@@ -1,0 +1,221 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+body {
+    background-color: #f4f4f4;
+    color: #2b2b2b;
+}
+
+header {
+    background-color: #55C1D9;
+    padding: 20px 0;
+    font-size: 18px;
+    text-align: center;
+    color: white;
+}
+
+.nav-bar a {
+    margin: 0 15px;
+    text-decoration: none;
+    color: white;
+    font-weight: 500;
+}
+
+.nav-bar a:hover {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+/* 프로필 이미지 */
+.profile img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #55C1D9;
+}
+
+/* 메인 콘텐츠 */
+main {
+    padding: 150px 10%;
+    background-color: #ffffff;
+    min-height: calc(100vh);
+}
+
+.people-section h1 {
+    font-weight: 600;
+    font-size: 2.2rem;
+    margin-bottom: 40px;
+    text-align: left;
+    margin-left: 110px;
+    color: #222;
+}
+
+/* 검색바 */
+.project-search-bar {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cccccc;
+    width: 55%;
+    height: 50px;
+    margin: 20px auto 40px;
+    background-color: #fff;
+    border-radius: 30px;
+    padding: 0 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.project-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 8px;
+    background-color: transparent;
+}
+
+.project-search-divider {
+    width: 1px;
+    height: 24px;
+    background-color: #ccc;
+    margin: 0 8px;
+}
+
+.project-search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #555;
+}
+
+.project-search-btn:hover {
+    color: #55C1D9;
+}
+
+.person-cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap : 40px;
+}
+
+.person-card {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    width: 320px;
+    padding: 20px;
+    text-align: center;
+    margin: 20px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.showmethepeople {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    border: none;
+    background-color: transparent;
+    font-size: 10px;
+    color: #aaaaaa;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    text-align: right;
+    padding: 4px 8px;
+}
+
+.showmethepeople:hover {
+    font-size: 12px;
+    text-decoration: underline;
+    color: #040d10;
+}
+
+.person-card .person-profile {
+    width: 100px;
+    height: 100px;
+    background-color: #e0effa;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #aaaaaa;;
+}
+
+.person-card .person-profile img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+.person-card .name {
+    font-size: 18px;
+    font-weight: bold;
+    color: #000;
+}
+
+.person-card .description {
+    font-size: 14px;
+    color: #666666;
+    margin: 10px 0;
+}
+
+.person-card .star {
+    font-size: 20px;
+    color: #FFD700;
+}
+
+.start2 {
+    position: absolute;
+    top: 5px;
+    left: 20px;
+    font-size: 25px;
+    color: #ffc107;
+}
+
+/* 페이징 */
+.pagination {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding-left: 0;
+    gap: 20px;
+}
+
+.pagination .page-link {
+    background-color: #FFFFFF;
+    color: black; /* 기본 글자색 흰색 */
+    border: none;
+    margin: 0 4px;
+}
+
+.page-item.active .page-link {
+    background-color: #333;
+    border: 1px;
+    border-color: #333;
+    border-radius: 10%;
+    color: #fff;
+}
+
+.ellipsis-two-line {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav_people {
+    color: #ffc107 !important;
+    font-weight: bold;
+}

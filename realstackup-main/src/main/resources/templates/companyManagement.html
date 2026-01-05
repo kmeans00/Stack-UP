@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기업 관리</title>
+    <link rel="stylesheet" href="css/companyManagement.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <h1>기업 관리</h1>
+
+    <!-- 검색창 -->
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="아이디나 이름을 검색하세요..." onkeyup="filterCompanies()">
+    </div>
+
+    <div class="table-container">
+        <table class="company-table">
+            <thead>
+            <tr>
+                <th style="width: 8%; text-align: center"></th>
+                <th style="width: 16%; text-align: center">기업 이름</th>
+                <th style="width: 20%; text-align: center">기업 아이디</th>
+                <th style="width: 16%; text-align: center">이메일</th>
+                <th style="width: 16%; text-align: center">전화번호</th>
+                <th style="width: 15%; text-align: center">fax</th>
+                <th style="width: 15%; text-align: center"></th>
+            </tr>
+            </thead>
+            <tbody id="companyTableBody">
+            <tr th:each="company : ${companies}" class="company-row" style="cursor:pointer;" th:data-co-id="${company.coId}">
+                <form th:id="'companyForm-' + ${company.coId}" th:action="@{/company/detail}" method="post">
+                    <input type="hidden" name="coId" th:value="${company.coId}">
+                </form>
+                <td style="text-align: center">
+                    <div class="profile-container">
+                        <img th:if="${company.coLogo != null}" th:src="@{${company.coLogo}}" alt="기업 로고" class="profile-img"/>
+                        <i th:unless="${company.coLogo != null}" class="bi bi-building default-icon"></i>
+                    </div>
+                </td>
+                <td style="text-align: center" th:text="${company.bNm}">기업 이름</td>
+                <td style="text-align: center" th:text="${company.coId}">기업 아이디</td>
+                <td style="text-align: center" th:text="${company.coEmail}">기업 이메일</td>
+                <td style="text-align: center" th:text="${company.bTel}">기업 전화번호</td>
+                <td style="text-align: center" th:text="${company.fax}">기업 팩스</td>
+                <td style="text-align: center">
+                    <button class="delete-btn" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                            th:data-co-id="${company.coId}" th:data-co-name="${company.bNm}">삭제</button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a href="/managerPage" class="btn btn-secondary return-btn">관리자 페이지로</a>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">기업 삭제</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                정말로 <span id="companyName"></span> 기업을 삭제하시겠습니까?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <form id="deleteForm" action="/deleteCompany" method="POST" style="display: inline-block;">
+                    <input type="hidden" id="companyIdInput" name="coId" value="">
+                    <button type="submit" class="btn btn-danger">삭제</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.10.2/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js"></script>
+
+<script>
+    // 실시간 검색 함수
+    function filterCompanies() {
+        var input, filter, table, tr, td, i, txtValue;
+        input = document.getElementById("searchInput");
+        filter = input.value.toUpperCase();
+        table = document.querySelector(".company-table");
+        tr = table.getElementsByTagName("tr");
+
+        // 테이블의 각 행을 검사
+        for (i = 1; i < tr.length; i++) {  // 첫 번째 tr은 헤더이므로 1부터 시작
+            td = tr[i].getElementsByTagName("td");
+            if (td) {
+                // 기업 이름과 기업 아이디를 검색
+                txtValue = td[1].textContent || td[1].innerText;  // 기업 이름 열
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";  // 기업 이름에서 검색된 값이 있으면 보여줌
+                    continue;
+                }
+
+                txtValue = td[2].textContent || td[2].innerText;  // 기업 아이디 열
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";  // 기업 아이디에서 검색된 값이 있으면 보여줌
+                } else {
+                    tr[i].style.display = "none";  // 일치하지 않으면 숨김
+                }
+            }
+        }
+    }
+
+    // 모달을 열 때 기업 정보 전달
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            event.stopPropagation();
+            const companyId = this.getAttribute('data-co-id');
+            const companyName = this.getAttribute('data-co-name');
+
+            // 모달에 기업 이름 표시
+            document.getElementById('companyName').textContent = companyName;
+
+            // 기업 ID를 삭제 폼에 설정
+            document.getElementById('companyIdInput').value = companyId;
+        });
+    });
+
+    const companyRows = document.querySelectorAll('.company-row');
+    companyRows.forEach(row => {
+        row.addEventListener('click', function() {
+            const coId = this.getAttribute('data-co-id');
+            const form = document.getElementById('companyForm-' + coId);
+            form.submit();
+        });
+    });
+</script>
+
+</body>
+</html>

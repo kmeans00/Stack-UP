@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/mypage.css}">
+    <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body>
+<div th:replace="~{header :: header}"></div>
+
+<div class="mypage-container">
+    <div class="mypage-header">
+        <h2><i class="bi bi-person-circle"></i> 마이페이지</h2>
+    </div>
+
+    <!-- ✅ 회원 정보 수정 폼 -->
+    <form id="mypageForm" th:action="@{/mypage/save}" method="post" onsubmit="combineAddress()">
+        <div class="mypage-info">
+            <div class="mb-3">
+                <label>이름</label>
+                <input type="text" name="userName" class="form-control" th:class="'form-control ' + (${errorField} == 'userName' ? 'is-invalid' : '')" th:value="${user.userName}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'userName'" th:text="${error}"></div>
+            </div>
+            <div class="mb-3">
+                <label>이메일</label>
+                <input type="email" name="userEmail" class="form-control" th:class="'form-control ' + (${errorField} == 'userEmail' ? 'is-invalid' : '')" th:value="${user.userEmail}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'userEmail'" th:text="${error}"></div>
+            </div>
+            <div class="mb-3">
+                <label>전화번호</label>
+                <input type="text" name="userTel"  maxlength="11"  class="form-control" th:class="'form-control ' + (${errorField} == 'userTel' ? 'is-invalid' : '')" th:value="${user.userTel}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'userTel'"  th:text="${error}"></div>
+            </div>
+            <div class="mb-3">
+                <label>주소</label>
+                <input type="text" id="displayAddr" class="form-control" th:class="'form-control ' + (${errorField} == 'userAddr' ? 'is-invalid' : '')" th:value="${user.userAddr}" readonly>
+                <div class="d-none" id="addressFields">
+                    <div class="mb-2 d-flex" style="gap: 10px;">
+                        <input type="text" id="sample3_postcode" name="postcode" placeholder="우편번호" class="form-control" readonly>
+                        <input type="button" class="btn btn-outline-secondary" onclick="sample3_execDaumPostcode()" value="우편번호 찾기">
+                    </div>
+                    <input type="text" id="sample3_address" name="address" placeholder="도로명 주소" class="form-control mb-2" readonly>
+                    <input type="text" id="sample3_extraAddress" name="extraAddress" placeholder="참고항목" class="form-control mb-2" readonly>
+                    <input type="text" id="sample3_detailAddress" name="detailAddress" placeholder="상세주소" class="form-control mb-2">
+                    <input type="hidden" name="userAddr" id="userAddr">
+                </div>
+                <div class="invalid-feedback" th:if="${errorField} == 'userAddr'" th:text="${error}"></div>
+            </div>
+            <div class="mb-3">
+                <label>생일</label>
+                <input type="text" name="userBirth" class="form-control"  maxlength="8" th:class="'form-control ' + (${errorField} == 'userBirth' ? 'is-invalid' : '')" th:value="${user.userBirth}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'userBirth'" th:text="${error}"></div>
+            </div>
+        </div>
+
+        <!-- 기본 버튼 영역 -->
+        <div style="display: flex; justify-content: space-between">
+            <div class="mypage-buttons" id="defaultButtons">
+                <button type="button" class="btn btn-modify" id="editBtn">
+                    <i class="bi bi-pencil-square"></i> 회원 정보 수정
+                </button>
+            </div>
+
+            <!-- 회원 탈퇴 버튼: 모달을 띄우는 트리거로 변경 -->
+            <div class="mypage-buttons" id="deleteButton">
+                <button type="button" class="btn btn-delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
+                    <i class="bi bi-trash3"></i> 회원 탈퇴
+                </button>
+            </div>
+        </div>
+
+        <!-- 수정 시 보여지는 저장/취소 버튼 -->
+        <div class="mypage-buttons d-none" id="editButtons">
+            <button type="submit" class="btn btn-modify">
+                <i class="bi bi-check2-circle"></i> 저장
+            </button>
+            <button type="button" class="btn btn-danger" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> 취소
+            </button>
+        </div>
+    </form>
+
+    <!-- 비밀번호 변경하기: 일반 로그인 사용자에게만 보이도록 조건 추가 -->
+    <div style="display: flex; justify-content: flex-end; margin-top: 20px;"
+         th:if="${session.loginUser != null and session.loginUser.provider == null}">
+        <div class="changePwd">
+            <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#passwordModal" style="text-decoration: none;">
+                <p class="my-ch">비밀번호 변경하기</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- 🔥 회원 탈퇴 확인 모달 -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteConfirmModalLabel">회원 탈퇴</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    정말 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <form th:action="@{/mypage/delete}" method="get">
+                        <button type="submit" class="btn btn-danger">삭제</button>
+                    </form>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 비밀번호 변경 결과 플래그 (모달 제어용) -->
+<span id="passwordSuccessFlag" th:if="${passwordSuccess}" style="display: none;"></span>
+<span id="passwordErrorFlag" th:if="${passwordError}" style="display: none;"></span>
+
+<!-- 비밀번호 변경 모달 -->
+<div class="modal fade" id="passwordModal" style="margin-top: 150px" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form th:action="@{/mypage/password/change}" method="post" id="passwordChangeForm">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <!-- 🔐 현재 비밀번호 -->
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">현재 비밀번호</label>
+                        <input type="password" class="form-control" id="currentPassword" name="currentPassword">
+                        <div class="invalid-feedback" id="currentPasswordError" style="display: none;">
+                            비밀번호를 입력해주세요.
+                        </div>
+                    </div>
+
+                    <!-- 🆕 새 비밀번호 -->
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">새 비밀번호</label>
+                        <input type="password" class="form-control" id="newPassword" name="newPassword">
+                        <div class="invalid-feedback" id="newPasswordError" style="display: none;">
+                            새 비밀번호를 입력해주세요.
+                        </div>
+                    </div>
+
+                    <!-- 🆗 새 비밀번호 확인 -->
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">새 비밀번호 확인</label>
+                        <input type="password" class="form-control" id="confirmPassword">
+                        <div class="invalid-feedback" id="confirmPasswordError" style="display: none;">
+                            비밀번호 확인을 입력해주세요.
+                        </div>
+                        <div class="invalid-feedback" id="passwordMismatch" style="display: none;">
+                            비밀번호가 일치하지 않습니다.
+                        </div>
+                    </div>
+                </div> <!-- ✅ modal-body 닫기 -->
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-delete" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-modify">변경</button>
+                </div>
+            </div> <!-- ✅ modal-content 닫기 -->
+        </form>
+    </div> <!-- ✅ modal-dialog 닫기 -->
+</div> <!-- ✅ modal 전체 닫기 -->
+
+
+<!-- ✅ 비밀번호 변경 성공 모달 -->
+<div class="modal fade" id="passwordSuccessModal" tabindex="-1" aria-labelledby="passwordSuccessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="passwordSuccessModalLabel">비밀번호 변경 완료</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                <p th:text="${passwordSuccess}">비밀번호가 성공적으로 변경되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ❌ 비밀번호 변경 실패 모달 -->
+<div class="modal fade" id="passwordErrorModal" tabindex="-1" aria-labelledby="passwordErrorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="passwordErrorModalLabel">비밀번호 변경 실패</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                <p th:text="${passwordError}">현재 비밀번호가 일치하지 않습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Daum 주소 API 스크립트 -->
+<script>
+    function sample3_execDaumPostcode() {
+        var defaultQuery = document.getElementById("sample3_address").value;
+        new daum.Postcode({
+            oncomplete: function(data) {
+                var addr = "";
+                var extraAddr = "";
+                if (data.userSelectedType === "R") {
+                    addr = data.roadAddress;
+                    if(data.bname !== "" && /[동|로|가]$/g.test(data.bname)){
+                        extraAddr += data.bname;
+                    }
+                    if(data.buildingName !== "" && data.apartment === "Y"){
+                        extraAddr += (extraAddr !== "" ? ", " + data.buildingName : data.buildingName);
+                    }
+                    if(extraAddr !== ""){
+                        extraAddr = " (" + extraAddr + ")";
+                    }
+                } else {
+                    addr = data.jibunAddress;
+                }
+                document.getElementById("sample3_postcode").value = data.zonecode;
+                document.getElementById("sample3_address").value = addr;
+                document.getElementById("sample3_extraAddress").value = extraAddr;
+            }
+        }).open({ q: defaultQuery });
+    }
+
+    function combineAddress() {
+        const postcode = document.getElementById("sample3_postcode").value.trim();
+        const address = document.getElementById("sample3_address").value.trim();
+        const detailAddress = document.getElementById("sample3_detailAddress").value.trim();
+        const extraAddress = document.getElementById("sample3_extraAddress").value.trim();
+
+        // 조립하면서 빈 항목은 건너뛰도록 처리
+        const parts = [postcode, address];
+        if (extraAddress) parts.push(extraAddress);
+        if (detailAddress) parts.push(detailAddress);
+
+        const fullAddress = parts.join(" ");
+        document.getElementById("userAddr").value = fullAddress;
+    }
+</script>
+
+<script>
+    const editBtn = document.getElementById('editBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const deleteBtnWrapper = document.getElementById('deleteButton');
+    const inputFields = document.querySelectorAll('.form-control');
+    const originalValues = {};
+
+    inputFields.forEach(input => originalValues[input.name] = input.value);
+
+    editBtn.addEventListener('click', () => {
+        inputFields.forEach(input => input.removeAttribute('readonly'));
+        document.getElementById('defaultButtons').classList.add('d-none');
+        document.getElementById('editButtons').classList.remove('d-none');
+        deleteBtnWrapper.classList.add('d-none');
+
+        document.getElementById('displayAddr').classList.add('d-none');
+        document.getElementById('addressFields').classList.remove('d-none');
+
+        // ✅ displayAddr에서 주소 가져오기
+        const fullAddress = document.getElementById('displayAddr').value || '';
+        const addrParts = fullAddress.trim().split(' ');
+
+        // 간단한 파싱 처리 (우편번호 + 도로명 + 참고항목 + 상세주소)
+        if (addrParts.length >= 2) {
+            document.getElementById('sample3_postcode').value = addrParts[0];
+            const rest = fullAddress.replace(addrParts[0], '').trim();
+
+            // 참고항목 추출 (예: (아파트))
+            const extraMatch = rest.match(/\(.*?\)/);
+            if (extraMatch) {
+                document.getElementById('sample3_extraAddress').value = extraMatch[0];
+            }
+
+            // 상세주소 추정 (괄호 이후 텍스트)
+            const detailAddress = rest.split(/\(.*?\)/)[1];
+            if (detailAddress) {
+                document.getElementById('sample3_detailAddress').value = detailAddress.trim();
+            }
+
+            // 도로명 주소 = 괄호 앞까지
+            const addressOnly = rest.split(/\(.*?\)/)[0];
+            document.getElementById('sample3_address').value = addressOnly.trim();
+        }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        inputFields.forEach(input => {
+            input.setAttribute('readonly', true);
+            input.value = originalValues[input.name];
+        });
+        document.getElementById('defaultButtons').classList.remove('d-none');
+        document.getElementById('editButtons').classList.add('d-none');
+        deleteBtnWrapper.classList.remove('d-none');
+
+        document.getElementById('displayAddr').classList.remove('d-none');
+        document.getElementById('addressFields').classList.add('d-none');
+    });
+</script>
+
+<script>
+    document.getElementById('passwordChangeForm').addEventListener('submit', function(event) {
+        const currentPassword = document.getElementById('currentPassword');
+        const newPassword = document.getElementById('newPassword');
+        const confirmPassword = document.getElementById('confirmPassword');
+
+        let isValid = true;
+
+        // 필드 초기화
+        const fields = [
+            { input: currentPassword, error: 'currentPasswordError' },
+            { input: newPassword, error: 'newPasswordError' },
+            { input: confirmPassword, error: 'confirmPasswordError' },
+            { input: confirmPassword, error: 'passwordMismatch' }
+        ];
+        fields.forEach(f => {
+            f.input.classList.remove('is-invalid');
+            document.getElementById(f.error).style.display = 'none';
+        });
+
+        if (!currentPassword.value.trim()) {
+            currentPassword.classList.add('is-invalid');
+            document.getElementById('currentPasswordError').style.display = 'block';
+            isValid = false;
+        }
+
+        if (!newPassword.value.trim()) {
+            newPassword.classList.add('is-invalid');
+            document.getElementById('newPasswordError').style.display = 'block';
+            isValid = false;
+        }
+
+        if (!confirmPassword.value.trim()) {
+            confirmPassword.classList.add('is-invalid');
+            document.getElementById('confirmPasswordError').style.display = 'block';
+            isValid = false;
+        } else if (newPassword.value.trim() && newPassword.value !== confirmPassword.value) {
+            confirmPassword.classList.add('is-invalid');
+            document.getElementById('passwordMismatch').style.display = 'block';
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault();
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (document.getElementById('passwordSuccessFlag')) {
+            const modal = new bootstrap.Modal(document.getElementById('passwordSuccessModal'));
+            modal.show();
+        }
+        if (document.getElementById('passwordErrorFlag')) {
+            const modal = new bootstrap.Modal(document.getElementById('passwordErrorModal'));
+            modal.show();
+        }
+    });
+</script>
+
+</body>
+</html>

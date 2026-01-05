@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>프로젝트 등록</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" href="css/projectRegister.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="~{header :: header}"></div>
+
+<div class="project-reg-container">
+    <h1 class="project-reg-title">프로젝트 등록</h1>
+
+    <form id="projectForm" action="/registerProject" method="post">
+        <!-- 제목 -->
+        <div class="project-form-group">
+            <label for="title">프로젝트 제목</label>
+            <input type="text" id="title" name="pjTitle" th:value="${project.pjTitle}">
+            <div th:if="${errorMsgTitle}" style="color: red; margin-top: 5px;" th:text="${errorMsgTitle}"></div>
+        </div>
+
+        <!-- 내용 -->
+        <div class="project-form-group">
+            <label for="pjContent">내용</label>
+            <div id="editor" style="height: 300px; background: #fff; border: 1px solid #ccc;"></div>
+            <textarea id="pjContent" name="pjContent" hidden th:text="${project.pjContent}"></textarea>
+            <div th:if="${errorMsgContent}" style="color: red; margin-top: 5px;" th:text="${errorMsgContent}"></div>
+        </div>
+
+        <!-- 시작일 -->
+        <div class="project-form-group">
+            <label for="startDt">시작일</label>
+            <input type="date" id="startDt" name="pjStartDt" th:value="${#dates.format(project.pjStartDt, 'yyyy-MM-dd')}">
+            <div th:if="${errorMsgStartDate}" style="color: red; margin-top: 5px;" th:text="${errorMsgStartDate}"></div>
+        </div>
+
+        <!-- 종료일 -->
+        <div class="project-form-group">
+            <label for="endDt">종료일</label>
+            <input type="date" id="endDt" name="pjEndDt" th:value="${#dates.format(project.pjEndDt, 'yyyy-MM-dd')}">
+            <div th:if="${errorMsgEndDate}" style="color: red; margin-top: 5px;" th:text="${errorMsgEndDate}"></div>
+        </div>
+
+        <!-- 기간 -->
+        <div class="project-form-group">
+            <label for="duration">기간 (일)</label>
+            <input type="number" id="duration" name="pjDay" min="1" placeholder="대략적인 일 수" th:value="${project.pjDay}">
+            <div th:if="${errorMsgDay}" style="color: red; margin-top: 5px;" th:text="${errorMsgDay}"></div>
+        </div>
+
+        <!-- 모집 인원 -->
+        <div class="project-form-group">
+            <label for="recruitNum">모집 인원 수</label>
+            <input type="number" id="recruitNum" name="pjPn" min="1" th:value="${project.pjPn}">
+            <div th:if="${errorMsgPn}" style="color: red; margin-top: 5px;" th:text="${errorMsgPn}"></div>
+        </div>
+
+        <!-- 키워드 -->
+        <div class="project-form-group">
+            <label for="keywords">키워드 (쉼표로 구분)</label>
+            <input type="text" id="keywords" name="pjKeyword" placeholder="예: #AI, #데이터, #웹개발" th:value="${project.pjKeyword}">
+            <div th:if="${errorMsgKeyword}" style="color: red; margin-top: 5px;" th:text="${errorMsgKeyword}"></div>
+        </div>
+
+        <!-- 버튼 -->
+        <div class="project-btn-group">
+            <button type="submit" class="project-submit-btn">등록하기</button>
+            <button type="button" class="project-cancel-btn" onclick="window.location='/project'">등록취소</button>
+        </div>
+    </form>
+</div>
+
+<!-- Quill JS -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script>
+    // Quill 에디터 초기화
+    const quill = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: '내용을 입력하세요.'
+    });
+
+    // DOM 로드 후 Quill에 기존 값 삽입
+    document.addEventListener('DOMContentLoaded', function () {
+        const existingContent = document.getElementById('pjContent').value;
+        if (existingContent.trim() !== '') {
+            quill.root.innerHTML = existingContent;
+        }
+    });
+
+    // 제출 시 Quill 내용 textarea로 복사
+    document.getElementById('projectForm').addEventListener('submit', function () {
+        document.getElementById('pjContent').value = quill.root.innerHTML.trim();
+    });
+</script>
+
+</body>
+</html>

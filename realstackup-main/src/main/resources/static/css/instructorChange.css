@@ -1,0 +1,131 @@
+/* 전체 페이지 스타일 */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f4f7f6;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    width: 80%;
+    margin: 0 auto;
+    padding: 40px;
+    background-color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    flex-grow: 1;
+}
+
+/* 제목 스타일 */
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2rem;
+}
+
+/* 검색창 스타일 */
+.search-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.search-input {
+    width: 60%;
+    padding: 15px;
+    font-size: 1.2rem;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    text-align: center;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+.search-input:focus {
+    border-color: #007bff;
+}
+
+/* 테이블을 감싸는 div */
+.table-container {
+    width: 100%;
+    max-height: 450px;
+    overflow-y: auto;
+    display: block;
+}
+
+/* 테이블 스타일 */
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.user-table th,
+.user-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    height: 60px;
+    font-size: 1.1rem;
+}
+
+.user-table th {
+    background-color: #f2f2f2;
+    color: #333;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.user-table tr:hover {
+    background-color: #f9f9f9;
+}
+
+/* 버튼 스타일 - 크기 확대 & 컬러 최적화 */
+.btn-success {
+    font-size: 1.1rem;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background-color: #7dd87d;  /* 밝은 연녹색 */
+    border: none;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #65c765;
+}
+
+.btn-danger {
+    font-size: 1.1rem;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background-color: #ff6b6b;
+    border: none;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #ff4d4d;
+}
+
+/* 관리자 페이지로 돌아가기 버튼 */
+.return-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    font-size: 1rem;
+    text-decoration: none;
+    color: white;
+    background-color: #6c757d;
+    border-radius: 5px;
+}
+
+.return-btn:hover {
+    background-color: #5a6268;
+}

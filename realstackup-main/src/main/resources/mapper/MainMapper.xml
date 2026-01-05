@@ -1,0 +1,949 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+   MyBatis 매퍼 XML 파일
+   - Mapper 인터페이스와 1:1로 매핑됨
+   - SQL 문장을 작성하고, 인터페이스의 메서드와 연결됨
+   - 이 파일의 namespace는 MainMapper.java와 동일해야 함
+-->
+<mapper namespace="com.stackup.stackup.mapper.MainMapper">
+
+<!--
+   [로그인 쿼리]
+   - 사용자의 아이디와 비밀번호가 모두 일치하는 사용자를 조회
+   - 결과는 com.stackup.stackup.domain.User 타입으로 매핑됨
+   - MainMapper.java의 login() 메서드와 연결됨
+-->
+    <!-- 로그인 -->
+    <select id="login" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id = #{userId} AND user_pwd = #{userPwd}
+    </select>
+    <!-- 디비인증유저찾기 -->
+    <select id="findByUserId" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id = #{userId}
+    </select>
+
+    <!-- 아이디 중복확인 (true/false 반환) -->
+    <select id="isUserIdDuplicate" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM st_user WHERE user_id = #{userId}
+    </select>
+
+    <!-- 회원가입 처리 -->
+    <insert id="insertUser" parameterType="com.stackup.stackup.domain.User">
+        INSERT INTO st_user (user_id, user_pwd, user_name, user_gen, user_birth, user_tel, user_addr, user_email, user_reg_date
+        ) VALUES (#{userId}, #{userPwd}, #{userName}, #{userGen}, #{userBirth}, #{userTel}, #{userAddr}, #{userEmail}, NOW())
+    </insert>
+
+    <!-- 회원가입 처리 -->
+    <insert id="insertSocialUser" parameterType="com.stackup.stackup.domain.User">
+        INSERT INTO st_user (user_id, user_pwd, user_name, user_gen, user_birth, user_tel, user_addr, user_email, provider, user_reg_date
+        ) VALUES (#{userId}, #{userPwd}, #{userName}, #{userGen}, #{userBirth}, #{userTel}, #{userAddr}, #{userEmail}, #{provider}, NOW())
+    </insert>
+
+    <!-- 강의 목록 가져오기 -->
+    <select id="getAllLectures" resultType="com.stackup.stackup.domain.Product">
+        SELECT pd_num, pd_name, pd_cat, pd_content, pd_price, pd_pro, pd_img, pd_video
+        FROM st_product WHERE pd_status = 1
+    </select>
+
+    <!-- 강의 필터 검색 -->
+    <select id="filterLecture" resultType="com.stackup.stackup.domain.Product">
+        SELECT * FROM st_product
+        WHERE pd_status = 1
+        <trim prefix="AND" prefixOverrides="AND">
+            <if test="category != null and category != ''">
+                AND pd_cat = #{category}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND pd_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </trim>
+    </select>
+
+    <!-- 강의 추가 -->
+    <insert id="insertLecture" parameterType="com.stackup.stackup.domain.Product">
+        INSERT INTO st_product (pd_name, pd_cat, pd_content, pd_price, pd_pro, pd_img, pd_video)
+        VALUES (#{pdName}, #{pdCat}, #{pdContent}, #{pdPrice}, #{pdPro}, #{pdImg}, #{pdVideo})
+    </insert>
+
+    <!-- 강의 수정 -->
+    <update id="updateLecture" parameterType="com.stackup.stackup.domain.Product">
+        UPDATE st_product
+        SET
+            pd_name = #{pdName}, pd_cat = #{pdCat}, pd_price = #{pdPrice}, pd_content = #{pdContent}, pd_pro = #{pdPro},
+            pd_img = #{pdImg}, pd_video = #{pdVideo}
+        WHERE pd_num = #{pdNum}
+    </update>
+
+    <!-- 강의 상태 변경(0: 비활성화, 1: 활성화) -->
+    <update id="deleteLecture">
+        UPDATE st_product SET pd_status = 0 WHERE pd_num = #{pdNum}
+    </update>
+
+    <!-- 주문번호(tid) 인서트 -->
+    <insert id="insertOrder">
+        INSERT INTO st_order (tid, ord_tot, ord_user_id, ord_date)
+        VALUES (#{tid}, #{ordTot}, #{ordUserId}, NOW())
+    </insert>
+
+    <!-- 주문상세인서트 -->
+    <insert id="insertOrderDetail">
+        INSERT INTO st_order_detail (odt_pd_num, odt_ord_num)
+        VALUES (#{odtPdNum}, #{odtOrdNum})
+    </insert>
+
+    <!-- 주문 중복 결제 불가 셀렉트 -->
+    <select id="checkPay" resultType="int">
+        SELECT COUNT(*)
+        FROM st_order_detail d
+        JOIN st_order o ON d.odt_ord_num = o.tid
+        WHERE o.ord_user_id = #{userId} AND d.odt_pd_num = #{pdNum}
+    </select>
+
+    <!-- 주문 버튼 비활성화 셀렉트 -->
+    <select id="checkPayLecture" resultType="int">
+        SELECT d.odt_pd_num
+        FROM st_order_detail d
+                 JOIN st_order o ON d.odt_ord_num = o.tid
+        WHERE o.ord_user_id = #{userId}
+    </select>
+
+    <!-- 중복 tid 확인 -->
+    <select id="checkTidExists" parameterType="string" resultType="int">
+        SELECT COUNT(*) FROM st_order WHERE tid = #{tid}
+    </select>
+
+    <!-- 유저 주문 내역 가져오기 -->
+    <select id="getOrdersByUserId" parameterType="string" resultType="com.stackup.stackup.domain.Order">
+        SELECT tid, ord_tot, ord_user_id, ord_date
+        FROM st_order
+        WHERE ord_user_id = #{userId}
+        ORDER BY ord_date DESC
+    </select>
+
+    <!-- tid에 대한 상품 상세정보 가져오기 -->
+    <select id="getProductsByTid" parameterType="string" resultType="com.stackup.stackup.domain.Product">
+        SELECT p.*
+        FROM st_order_detail od
+        JOIN st_product p ON od.odt_pd_num = p.pd_num
+        WHERE od.odt_ord_num = #{tid}
+    </select>
+
+    <!-- 기업 아이디 중복 확인 -->
+    <select id="Checkcoid" resultType="int">
+        SELECT COUNT(*) FROM st_company WHERE co_id = #{coId}
+    </select>
+
+
+    <!-- 기업 회원가입 인서트 -->
+    <insert id="insertCompany" parameterType="com.stackup.stackup.domain.Company">
+        INSERT INTO st_company (
+            co_id, co_pwd, b_no, b_nm, p_nm, start_dt, b_adr, co_email, b_tel, fax, co_size, bstt, taxtype, enddt, cno, co_reg_date
+        ) VALUES (
+         #{coId}, #{coPwd}, #{bNo}, #{bNm}, #{pNm}, #{startDt}, #{bAdr}, #{coEmail}, #{bTel}, #{fax}, #{coSize}, #{bstt}, #{taxtype}, #{enddt}, #{cno}, NOW()
+                 )
+    </insert>
+
+    <!-- 기업 아이디 중복확인 (true/false 반환) -->
+    <select id="isCoIdDuplicate" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM st_company WHERE co_id = #{coId}
+    </select>
+
+    <!-- 전체 유저 정보 가져오기 -->
+    <select id="findAllUsers" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id != "admin"
+    </select>
+
+    <!-- 개인 유저 회원 정보 삭제하기 -->
+    <delete id="deleteUser" parameterType="String">
+        DELETE FROM st_user WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 전체 기업 정보 가져오기 -->
+    <select id="findAllCompanies" resultType="com.stackup.stackup.domain.Company">
+        SELECT * FROM st_company WHERE co_status='1'
+    </select>
+
+    <!-- 기업 회원 한 곳의 정보 삭제하기 -->
+    <delete id="deleteCompany" parameterType="String">
+        DELETE FROM st_company WHERE co_id=#{coId}
+    </delete>
+
+    <!-- 회원가입 요청한 기업 정보 가져오기 -->
+    <select id="findAllCompanyRequest" resultType="com.stackup.stackup.domain.Company">
+        SELECT * FROM st_company WHERE co_status='0'
+    </select>
+
+    <!-- 회원가입 요청한 기업 수락하기 -->
+    <update id="acceptCompany" parameterType="String">
+        UPDATE st_company SET co_status='1' where co_id=#{co_id}
+    </update>
+
+    <!-- 회원가입 요청한 기업 거절하기 -->
+    <delete id="refuseCompany" parameterType="String">
+        DELETE FROM st_company WHERE co_id=#{coId}
+    </delete>
+
+    <!-- 강사 전환 희망 유저 -->
+    <select id="findAllUsersChange" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id='1'
+    </select>
+
+    <!-- 일반 회원 강사로 전환 -->
+    <update id="changeInstructor" parameterType="String">
+        UPDATE st_user SET user_status='2' WHERE user_id=#{user_id}
+    </update>
+
+    <!-- 강사 전환 거절 -->
+    <update id="refuseInstructor" parameterType="String">
+        UPDATE st_user SET user_status='0' WHERE user_id=#{user_id}
+    </update>
+
+    <!-- 모든 프로젝트 가져오기-->
+    <select id="findAllProjects" resultType="com.stackup.stackup.domain.Project">
+        SELECT * FROM st_project order by pj_num DESC
+    </select>
+
+    <!-- 프로젝트 등록 -->
+    <insert id="registerProject" parameterType="com.stackup.stackup.domain.Project" useGeneratedKeys="true" keyProperty="pjNum">
+        INSERT INTO st_project(
+            pj_user_id,  pj_title, pj_keyword, pj_start_dt, pj_end_dt, pj_content, pj_day, pj_pn
+        )
+        VALUES (
+            #{pjUserId}, #{pjTitle}, #{pjKeyword}, #{pjStartDt}, #{pjEndDt}, #{pjContent}, #{pjDay}, #{pjPn}
+            )
+    </insert>
+
+    <!-- pjNum으로 프로젝트 내용 호출 -->
+    <select id="findProjectByNum" parameterType="int" resultType="com.stackup.stackup.domain.Project">
+        SELECT * FROM st_project WHERE pj_num=#{pjNum}
+    </select>
+
+    <!-- 프로젝트 수정 -->
+    <update id="modifyProject" parameterType="com.stackup.stackup.domain.Project" useGeneratedKeys="true" keyProperty="pjNum">
+        UPDATE st_project
+        SET  pj_title = #{pjTitle}, pj_keyword = #{pjKeyword}, pj_start_dt = #{pjStartDt}, pj_end_dt = #{pjEndDt},
+             pj_content = #{pjContent}, pj_day = #{pjDay}, pj_pn = #{pjPn}
+        WHERE pj_num = #{pjNum}
+    </update>
+
+    <!-- 프로젝트 삭제 -->
+    <delete id="deleteProject" parameterType="int">
+        DELETE FROM st_project WHERE pj_num=#{pjNum}
+    </delete>
+
+    <!-- 회사 로그인 -->
+    <select id="cologin" resultType="Company">
+        SELECT * FROM st_company
+        WHERE co_id = #{coId}
+          AND co_pwd = #{coPwd}
+          AND b_no = #{BNo}
+    </select>
+    <!-- 유저 정보 가져오기 -->
+    <select id="selectUserById" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id = #{userId}
+    </select>
+    <!-- 유저 정보 업데이트 -->
+    <update id="updateUserById">
+       UPDATE st_user
+       SET  user_name = #{userName}, user_addr = #{userAddr}, user_tel = #{userTel}, user_email = #{userEmail},
+            user_birth = #{userBirth}, user_cmt = #{userCmt}, user_intro = #{userIntro}, user_edu = #{userEdu},
+            user_exp = #{userExp}, user_skill = #{userSkill}, user_cf = #{userCf}, user_img = #{userImg}, user_pf = #{userPf}
+        WHERE user_id = #{userId}
+    </update>
+    <!-- 회사 정보 가져오기 -->
+    <select id="selectCompanyById" resultType="com.stackup.stackup.domain.Company">
+        SELECT * FROM st_company WHERE co_id = #{coId}
+    </select>
+    <!-- 회사 정보 업데이트 -->
+    <update id="updateCompany">
+        UPDATE st_company
+        SET co_logo = #{coLogo}, co_size = #{coSize}, p_nm = #{PNm}, b_no = #{bNo}, co_slogan = #{coSlogan},
+            co_content = #{coContent}, b_tel = #{bTel}, co_email = #{coEmail}, b_adr = #{bAdr}, fax = #{fax}, b_nm = #{BNm}
+        WHERE co_id = #{coId}
+    </update>
+
+    <!-- 디비회사인증유저찾기 -->
+    <select id="findByCoId" resultType="com.stackup.stackup.domain.Company">
+        SELECT * FROM st_company WHERE co_id = #{coId}
+    </select>
+
+    <!-- 페이지 별로 유저 데이터 가져오기 -->
+    <select id="getUsersByPage" resultType="com.stackup.stackup.domain.User">
+        SELECT *
+        FROM st_user
+        WHERE user_id != 'admin'
+        ORDER BY user_id
+            LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 유저 수 가져오기 -->
+    <select id="countUsers" resultType="int">
+        SELECT COUNT(*) FROM st_user WHERE user_id != 'admin'
+    </select>
+
+    <!-- 페이지 별로 기업 데이터 가져오기 -->
+    <select id="getCompanyByPage" resultType="com.stackup.stackup.domain.Company">
+        SELECT *
+        FROM st_company
+        WHERE co_status = '1'
+        ORDER BY co_id
+            LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <!-- 기업 수 가져오기 -->
+    <select id="countCompany" resultType="int">
+        SELECT COUNT(*) FROM st_company
+        WHERE co_status = '1'
+    </select>
+
+    <!-- 진행중인 채용공고 전체 가져오기 -->
+    <select id="findAllHiresIng" parameterType="String" resultType="com.stackup.stackup.domain.Hire">
+        SELECT * FROM st_hire WHERE hr_end_dt &gt;= #{today} ORDER BY hr_num desc
+    </select>
+
+    <!-- 마감된 채용공고 전체 가져오기 -->
+    <select id="findAllHiresEnd" parameterType="String" resultType="com.stackup.stackup.domain.Hire">
+        SELECT * FROM st_hire WHERE hr_end_dt &lt; #{today} ORDER BY hr_num desc
+    </select>
+
+    <!-- 채용공고 등록 -->
+    <insert id="registerHire" parameterType="com.stackup.stackup.domain.Hire" useGeneratedKeys="true" keyProperty="hrNum">
+        INSERT INTO st_hire (
+            hr_name,
+            hr_reg_dt,
+            hr_end_dt,
+            hr_salary,
+            hr_content,
+            hr_img,
+            hr_co_id_fk,
+            hr_car,
+            hr_date,
+            hr_apply,
+            hr_keyword
+        ) VALUES (
+                     #{hrName},
+                     #{hrRegDt},
+                     #{hrEndDt},
+                     #{hrSalary},
+                     #{hrContent},
+                     #{hrImg},
+                     #{hrCoIdFk},
+                     #{hrCar},
+                     #{hrDate},
+                     #{hrApply},
+                     #{hrKeyword}
+                 );
+    </insert>
+
+    <!-- 채용공고 상세내용 -->
+    <select id="showHireContent" parameterType="int" resultType="com.stackup.stackup.domain.Hire">
+        SELECT * FROM st_hire WHERE hr_num=#{hrNum}
+    </select>
+
+    <!-- 회사규모 불러오기 -->
+    <select id="findCoSize" parameterType="String" resultType="String">
+        SELECT co_size FROM st_company WHERE co_id=#{coId}
+    </select>
+
+    <!-- 회사 이름 찾기 -->
+    <select id="findBNm" parameterType="String" resultType="String">
+        SELECT b_nm FROM st_company WHERE co_id=#{coId}
+    </select>
+
+    <!-- 채용 공고 수정 -->
+    <update id="modifyHireContent" parameterType="com.stackup.stackup.domain.Hire" useGeneratedKeys="true" keyProperty="hrNum">
+        UPDATE st_hire
+        SET hr_name=#{hrName}, hr_end_dt=#{hrEndDt}, hr_salary=#{hrSalary}, hr_content=#{hrContent}
+          ,hr_img=#{hrImg}, hr_car=#{hrCar}, hr_date=#{hrDate}, hr_apply=#{hrApply},hr_keyword=#{hrKeyword}
+        WHERE hr_num=#{hrNum}
+    </update>
+
+    <!-- 채용 공고 삭제 -->
+    <delete id="deleteHireContent" parameterType="int">
+        DELETE FROM st_hire WHERE hr_num=#{hrNum}
+    </delete>
+
+    <!-- 강의번호로 강의찾기 -->
+    <select id="findLectureByPdNum" parameterType="int" resultType="com.stackup.stackup.domain.Product">
+        SELECT pd_num, pd_name, pd_cat, pd_content, pd_price, pd_pro, pd_img, pd_video
+        FROM st_product
+        WHERE pd_num = #{pdNum}
+    </select>
+
+    <!-- 북마크 저장하기 -->
+    <insert id="insertInterest" parameterType="com.stackup.stackup.domain.Interest">
+        INSERT INTO st_interest (it_user_id, it_type, it_img, it_name, it_cnt)
+        VALUES (#{itUserId}, #{itType}, #{itImg}, #{itName}, #{itCnt})
+    </insert>
+
+    <!-- 북마크 삭제하기 -->
+    <delete id="deleteInterest" parameterType="com.stackup.stackup.domain.Interest">
+        DELETE FROM st_interest
+        WHERE it_user_id = #{itUserId} AND it_type = #{itType} AND it_name = #{itName} AND it_cnt = #{itCnt}
+    </delete>
+
+    <!-- 북마크 가져오기 -->
+    <select id="getInterestsByType" parameterType="map" resultType="com.stackup.stackup.domain.Interest">
+        SELECT it_user_id AS itUserId,
+               it_type AS itType,
+               it_img AS itImg,
+               it_name AS itName,
+               it_cnt AS itCnt
+        FROM st_interest
+        WHERE it_user_id = #{userId}
+          AND it_type = #{type}
+    </select>
+
+    <!-- 회사 정보 기업 번호로 가져오기 -->
+    <select id="selectCompanyByCnt" resultType="com.stackup.stackup.domain.Company">
+        SELECT * FROM st_company WHERE co_Cnt = #{coCnt}
+    </select>
+
+    <!-- 유저 정보 유저 번호로 가져오기 -->
+    <select id="selectUserByCnt" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_Cnt = #{userCnt}
+    </select>
+
+    <!-- 지난 7일동안 신규유저 일간 등록 수 -->
+    <select id="sevenDaysUserRegister" resultType="java.util.Map">
+        SELECT user_reg_date AS date, COUNT(*) AS count
+        FROM st_user
+        WHERE user_reg_date &gt;= CURDATE() - INTERVAL 7 DAY
+        AND user_reg_date &lt; CURDATE()
+        GROUP BY user_reg_date
+        ORDER BY user_reg_date asc
+    </select>
+
+    <!-- 전체 유저의 성별 통계 (남성과 여성 수) -->
+    <select id="totalUserGenderCount" resultType="java.util.Map">
+        SELECT
+            COUNT(CASE WHEN user_gen = 'M' THEN 1 ELSE null END) AS male,
+            COUNT(CASE WHEN user_gen = 'F' THEN 1 ELSE null END) AS female
+        FROM st_user
+    </select>
+
+    <!-- 지난 7일동안 신규기업 일간 등록 수 -->
+    <select id="sevenDaysCompanyRegister" resultType="java.util.Map">
+        SELECT co_reg_date AS date, COUNT(*) AS count
+        FROM st_company
+        WHERE co_reg_date &gt;= CURDATE() - INTERVAL 7 DAY
+          AND co_reg_date &lt; CURDATE()
+          AND co_status = '1'
+        GROUP BY co_reg_date
+        ORDER BY co_reg_date asc
+    </select>
+
+    <!-- 기업의 규모 별 통계 -->
+    <select id="totalCompanySizeCount" resultType="java.util.Map">
+        SELECT
+            COUNT(CASE WHEN co_size = '대기업' THEN 1 ELSE null END) AS large,
+            COUNT(CASE WHEN co_size = '중견기업' THEN 1 ELSE null END) AS medium,
+            COUNT(CASE WHEN co_size = '중소기업' THEN 1 ELSE null END) AS small
+        FROM st_company
+    </select>
+
+    <!-- 오늘 총 수익 가져오기 -->
+    <select id="todayTotalProfit" resultType="Integer">
+        SELECT sum(ord_tot) FROM st_order WHERE ord_date = CURDATE()
+    </select>
+
+    <!-- 전 날 총 수익 가져오기 -->
+    <select id="yesterdayTotalProfit" resultType="Integer">
+        SELECT sum(ord_tot) FROM st_order WHERE ord_date = CURDATE() - INTERVAL 1 DAY
+    </select>
+
+    <!-- 그제 총 수익 가져오기 -->
+    <select id="beforeYesterdayTotalProfit" resultType="Integer">
+        SELECT sum(ord_tot) FROM st_order WHERE ord_date = CURDATE() - INTERVAL 2 DAY
+    </select>
+
+    <!--지난 일주일간 일별 수익 -->
+    <select id="weekTotalProfit" resultType="java.util.Map">
+        SELECT ord_date AS date, sum(ord_tot) AS amount FROM st_order
+        WHERE ord_date &gt;= CURDATE() - INTERVAL 7 DAY
+            AND ord_date &lt; CURDATE()
+            GROUP BY ord_date
+            ORDER BY ord_date ASC
+    </select>
+
+    <!-- 비밀번호로 일반 유저 확인 -->
+    <select id="checkPassword" resultType="int">
+        SELECT COUNT(*)
+        FROM st_user
+        WHERE user_id = #{userId}
+          AND user_pwd = #{userPwd}
+    </select>
+
+    <!-- 비밀번호로 기업 유저 확인 -->
+    <select id="checkCompanyPassword" resultType="int">
+        SELECT COUNT(*)
+        FROM st_company
+        WHERE co_id = #{coId}
+          AND co_pwd = #{coPwd}
+    </select>
+
+    <!-- 유저 업데이트 하기 -->
+    <update id="updateUser" parameterType="com.stackup.stackup.domain.User">
+        UPDATE st_user
+        SET
+            user_name = #{userName},
+            user_email = #{userEmail},
+            user_tel = #{userTel},
+            user_addr = #{userAddr},
+            user_birth = #{userBirth}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 유저 삭제 하기 -->
+    <delete id="deleteUserById" parameterType="string">
+        DELETE FROM st_user
+        WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 삭제 유저 관심 항목 삭제 -->
+    <delete id="deleteUserInterestsByUserId" parameterType="string">
+        DELETE FROM st_interest WHERE it_user_id = #{userId}
+    </delete>
+
+    <!-- 1. 댓글 먼저 삭제 -->
+    <delete id="deleteCommentsByUserId">
+        DELETE FROM st_comment
+        WHERE bd_num_fk IN (
+            SELECT bd_num FROM st_board
+            WHERE user_id_fk = #{userId}
+        )
+    </delete>
+
+    <!-- 2. 그 다음 게시글 삭제 -->
+    <delete id="deleteBoardsByUserId">
+        DELETE FROM st_board
+        WHERE user_id_fk = #{userId}
+    </delete>
+
+    <!-- 유저가 쓴 글 삭제하기 -->
+    <delete id="deleteBoardByUserId">
+        DELETE FROM st_board WHERE user_id_fk = #{userId}
+    </delete>
+
+    <!-- 유저가 등록한 프로젝트 먼저 삭제 -->
+    <delete id="deleteProjectsByUserId" parameterType="string">
+        DELETE FROM st_project
+        WHERE pj_user_id = #{userId}
+    </delete>
+
+    <!-- 비밀번호 변경 -->
+    <update id="updatePassword">
+        UPDATE st_user
+        SET user_pwd = #{userPwd}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 유저 검색 -->
+    <select id="searchUsers" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user
+        WHERE user_name LIKE CONCAT('%', #{keyword}, '%')
+           OR user_skill LIKE CONCAT('%', #{keyword}, '%')
+            LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countSearchedUsers" resultType="int">
+        SELECT COUNT(*) FROM st_user
+        WHERE user_name LIKE CONCAT('%', #{keyword}, '%')
+           OR user_skill LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+
+    <!-- 기업 비밀번호 수정 -->
+    <update id="updateCompanyPassword">
+        UPDATE st_company
+        SET co_pwd = #{newPassword}
+        WHERE co_id = #{coId}
+    </update>
+
+    <!-- 1. 댓글 삭제 (해당 기업이 작성한 게시글의 댓글 먼저 삭제) -->
+    <delete id="deleteCompanyCommentsByCompanyId">
+        DELETE FROM st_comment
+        WHERE bd_num_fk IN (
+            SELECT bd_num FROM st_board
+            WHERE co_id_fk = #{coId}
+        )
+    </delete>
+
+    <!-- 2. 게시글 삭제 -->
+    <delete id="deleteCompanyBoardsByCompanyId">
+        DELETE FROM st_board
+        WHERE co_id_fk = #{coId}
+    </delete>
+
+    <!-- 3. 기업의 채용공고 삭제 -->
+    <delete id="deleteHireByCompanyId">
+        DELETE FROM st_hire
+        WHERE hr_co_id_fk = #{coId}
+    </delete>
+
+    <!-- 4. 기업 삭제 -->
+    <delete id="deleteCompanyById">
+        DELETE FROM st_company
+        WHERE co_id = #{coId}
+    </delete>
+
+    <!-- 기업 검색 -->
+    <select id="searchCompanies" resultType="com.stackup.stackup.domain.Company">
+        SELECT *
+        FROM st_company
+        WHERE (b_nm LIKE CONCAT('%', #{keyword}, '%')
+           OR co_size LIKE CONCAT('%', #{keyword}, '%'))
+            AND co_status = '1'
+        ORDER BY co_id DESC
+            LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 기업 검색 결과 개수 -->
+    <select id="countSearchedCompanies" resultType="int">
+        SELECT COUNT(*)
+        FROM st_company
+        WHERE b_nm LIKE CONCAT('%', #{keyword}, '%')
+           OR co_size LIKE CONCAT('%', #{keyword}, '%')
+            AND co_status = '1'
+    </select>
+
+
+    <!-- 특정 유저 ID로 주문 삭제 -->
+    <delete id="deleteOrdersByUserId" parameterType="string">
+        DELETE FROM st_order WHERE ord_user_id = #{userId}
+    </delete>
+
+    <!-- 유저 ID로 주문 상세 삭제 -->
+    <delete id="deleteOrderDetailsByUserId" parameterType="string">
+        DELETE FROM st_order_detail
+        WHERE odt_ord_num IN (
+            SELECT tid FROM st_order WHERE ord_user_id = #{userId}
+        )
+    </delete>
+
+    <!-- 커뮤니티 게시판 관련 -->
+
+    <!-- 메인페이지 -->
+
+    <!-- 게시글 목록 조회 -->
+    <select id="getAllPosts" resultType="com.stackup.stackup.domain.BoardPost">
+        SELECT * FROM st_board ORDER BY bd_req_dt DESC
+    </select>
+
+    <!-- 게시글 개수 -->
+    <select id="getBoardCount" resultType="int">
+        SELECT COUNT(*) FROM st_board
+    </select>
+
+    <!-- 페이징된 게시글 목록 -->
+    <select id="getPostsByPaging" resultType="com.stackup.stackup.domain.BoardPost">
+        SELECT bd_num AS boardNum, bd_name AS boardName, bd_content AS boardContent, bd_img AS boardImg, bd_req_dt AS boardRegDate,
+               bd_click_cnt AS boardClickCnt, bd_like_cnt AS boardLikeCnt, bd_writer AS boardWriter, bd_writer_type AS userType, user_id_fk AS userId, co_id_fk AS coId
+        FROM st_board ORDER BY bd_req_dt DESC
+            LIMIT #{startRow}, #{pageSize}
+    </select>
+
+    <!-- 게시글 검색 기능 -->
+    <select id="searchPostListPaging" resultType="com.stackup.stackup.domain.BoardPost">
+        SELECT
+            bd_num AS boardNum,
+                bd_name AS boardName,
+            bd_req_dt AS boardRegDate,
+            bd_content AS boardContent,
+            bd_img AS boardImg,
+            bd_like_cnt AS boardLikeCnt,
+            bd_click_cnt AS boardClickCnt,
+            co_id_fk AS coId,
+            user_id_fk AS userId,
+            bd_writer AS boardWriter,
+            bd_writer_type AS userType
+        FROM st_board
+        WHERE bd_name LIKE CONCAT('%', #{keyword}, '%')
+           OR bd_content LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY bd_num DESC
+            LIMIT #{startRow}, #{pageSize}
+    </select>
+
+    <!-- 검색 결과 개수 -->
+    <select id="countSearchResult" resultType="int">
+        SELECT COUNT(*) FROM st_board
+        WHERE bd_name LIKE CONCAT('%', #{keyword}, '%')
+           OR bd_content LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- 게시글 등록 페이지 -->
+
+    <!-- 게시글 등록 -->
+    <insert id="writePost" parameterType="com.stackup.stackup.domain.BoardPost">
+        INSERT INTO st_board (
+            bd_name, bd_req_dt, bd_content, bd_img, user_id_fk, co_id_fk, bd_writer,bd_writer_type
+        )
+        VALUES (
+                   #{boardName}, #{boardRegDate}, #{boardContent}, #{boardImg}, #{userId}, #{coId}, #{boardWriter},#{userType}
+               )
+    </insert>
+
+    <!-- 게시글 상세 페이지 -->
+
+    <!-- 게시글 상세 조회 -->
+    <select id="getPostById" resultType="com.stackup.stackup.domain.BoardPost">
+        SELECT bd_num AS boardNum, bd_name AS boardName, bd_content AS boardContent, bd_img AS boardImg, bd_req_dt AS boardRegDate,
+               bd_click_cnt AS boardClickCnt, bd_like_cnt AS boardLikeCnt, bd_writer AS boardWriter, bd_writer_type AS userType,
+               user_id_fk AS userId, co_id_fk AS coId
+        FROM st_board
+        WHERE bd_num = #{boardNum}
+    </select>
+
+    <!-- 일반 유저 프로필 가져오기 -->
+    <select id="getUserImgByUserId" parameterType="String" resultType="String">
+        SELECT user_img FROM st_user WHERE user_id=#{userId}
+    </select>
+
+    <!-- 기업 유저 프로필 가져오기 -->
+    <select id="getCoImgByCoId" parameterType="String" resultType="String">
+        SELECT co_logo FROM st_company WHERE co_id=#{coId}
+    </select>
+
+    <!-- 다음글 -->
+    <select id="getNextPost" resultType="com.stackup.stackup.domain.BoardPost">
+        SELECT bd_num AS boardNum, bd_name AS boardName FROM st_board WHERE bd_num > #{boardNum} ORDER BY bd_num ASC LIMIT 1
+    </select>
+
+    <!-- 이전글 -->
+    <select id="getPrevPost" resultType="com.stackup.stackup.domain.BoardPost">
+        SELECT bd_num AS boardNum, bd_name AS boardName FROM st_board WHERE #{boardNum} > bd_num ORDER BY bd_num DESC LIMIT 1
+    </select>
+
+    <!-- 게시글 수정 -->
+    <update id="modifyPost" parameterType="com.stackup.stackup.domain.BoardPost">
+        UPDATE st_board SET bd_name = #{boardName}, bd_content = #{boardContent}, bd_img = #{boardImg} WHERE bd_num = #{boardNum}
+    </update>
+
+    <!-- 게시글 삭제 -->
+    <delete id="deletePost">
+        DELETE FROM st_board WHERE bd_num = #{boardNum}
+    </delete>
+
+    <!-- 조회수 증가 -->
+    <update id="incrementBoardClickCnt" parameterType="int">
+        UPDATE st_board SET bd_click_cnt = bd_click_cnt + 1 WHERE bd_num = #{boardNum}
+    </update>
+
+    <!-- 게시글 좋아요 수 증가 -->
+    <update id="incrementLikeCnt">
+        UPDATE st_board SET bd_like_cnt = bd_like_cnt + 1 WHERE bd_num = #{boardNum}
+    </update>
+
+    <!-- 좋아요 추가 -->
+    <insert id="addLike">
+        <choose>
+            <when test="userId != null">
+                INSERT INTO st_board_likes (bd_num_fk, user_id_fk)
+                VALUES (#{boardNum}, #{userId})
+            </when>
+            <when test="coId != null">
+                INSERT INTO st_board_likes (bd_num_fk, co_id_fk)
+                VALUES (#{boardNum}, #{coId})
+            </when>
+        </choose>
+    </insert>
+
+    <!-- 좋아요 취소 -->
+    <delete id="cancelLike">
+        DELETE FROM st_board_likes
+        WHERE bd_num_fk = #{boardNum}
+        <if test="userId != null">
+            AND user_id_fk = #{userId}
+        </if>
+        <if test="coId != null">
+            AND co_id_fk = #{coId}
+        </if>
+    </delete>
+
+    <!-- 좋아요 여부 확인 -->
+    <select id="hasUserLiked" resultType="boolean">
+        SELECT EXISTS (
+        SELECT 1
+        FROM st_board_likes
+        <where>
+            bd_num_fk = #{boardNum}
+            <if test="userId != null">
+                AND user_id_fk = #{userId}
+            </if>
+            <if test="coId != null">
+                AND co_id_fk = #{coId}
+            </if>
+        </where>
+        )
+    </select>
+
+    <!-- 좋아요 수 가져오기 -->
+    <select id="getLikeCount" resultType="int">
+        SELECT COUNT(*) FROM st_board_likes WHERE bd_num_fk = #{boardNum}
+    </select>
+
+    <!-- 좋아요 숫자 업데이트 -->
+    <update id="updateLikeCount">
+        UPDATE st_board SET bd_like_cnt = #{likeCnt} WHERE bd_num = #{boardNum}
+    </update>
+
+    <!-- 댓글(Comment) 조회 -->
+    <select id="getCommentsById" resultType="com.stackup.stackup.domain.Comment">
+        SELECT * FROM st_comment WHERE bd_num_fk = #{boardNum} ORDER BY cm_reg_dt ASC
+    </select>
+
+    <!-- 댓글(Comment) 조회 -->
+    <select id="getCommentById" resultType="com.stackup.stackup.domain.Comment">
+        SELECT * FROM st_comment WHERE cm_id = #{cmId} ORDER BY cm_reg_dt ASC
+    </select>
+
+    <!-- 댓글 개수 세기 -->
+    <select id="getCommentCount" resultType="int">
+        SELECT COUNT(*) FROM st_comment WHERE bd_num_fk = #{boardNum}
+    </select>
+
+    <!-- 페이징된 댓글 목록 -->
+    <select id="getCommentsByPaging" resultType="com.stackup.stackup.domain.Comment">
+        SELECT * FROM st_comment WHERE bd_num_fk = #{boardNum} ORDER BY cm_reg_dt ASC
+        LIMIT #{commentStartRow}, #{commentPageSize}
+    </select>
+
+    <!-- 댓글 등록 -->
+    <insert id="insertComment" parameterType="com.stackup.stackup.domain.Comment">
+        INSERT INTO st_comment (
+            bd_num_fk, cm_reg_dt, cm_content, user_type, cm_write_id, cm_write_name
+        )
+        VALUES (
+                   #{boardNum}, #{cmRegDt}, #{cmContent}, #{userType}, #{cmWriteId}, #{cmWriteName}
+               )
+    </insert>
+
+    <!-- 댓글 삭제 -->
+    <delete id="deleteComment">
+        DELETE FROM st_comment WHERE cm_id = #{cmId} AND cm_write_id = #{cmWriteId}
+    </delete>
+
+    <!-- 모든 댓글 삭제 쿼리 (게시글 삭제용) -->
+    <delete id="deleteCommentsByBoardNum" parameterType="int">
+        DELETE FROM st_comment WHERE bd_num_fk = #{boardNum}
+    </delete>
+
+    <!-- 채용 지원 여부 확인하기 -->
+    <select id="checkHireApplied" resultType="int">
+        SELECT COUNT(*) FROM st_hire_apply
+        WHERE ha_user_id = #{haUserId} AND ha_co_id = #{haCoId} AND ha_hr_num = #{haHrNum}
+    </select>
+
+    <!-- 회사 이름으로 회사 아이디 불러오기 -->
+    <select id="findCoIdByBNm" parameterType="String">
+        SELECT co_id FROM st_company WHERE b_nm=#{bNm}
+    </select>
+
+    <!-- 채용 지원 시 지원 내역 저장 -->
+    <insert id="applyHire">
+        INSERT INTO st_hire_apply (ha_user_id, ha_co_id, ha_hr_num)
+        VALUES (#{haUserId}, #{haCoId}, #{haHrNum})
+    </insert>
+
+    <!-- 프로젝트 지원 여부 -->
+    <select id="checkProjectApplied" resultType="int">
+        SELECT count(*) FROM st_project_apply
+        WHERE pa_user_id=#{paUserId} AND pa_writer_id=#{paWriterId} AND pa_pj_num=#{paPjNum}
+    </select>
+
+    <!-- 프로젝트 지원 시 지원 내역 저장 -->
+    <insert id="applyProject">
+        INSERT INTO st_project_apply (pa_user_id, pa_writer_id, pa_pj_num)
+        VALUES (#{paUserId}, #{paWriterId}, #{paPjNum})
+    </insert>
+
+    <!-- 기업 당 현재 진행중인 공고 수 -->
+    <select id="countCompanyRegister" parameterType="String" resultType="Integer">
+        SELECT count(*) FROM st_hire
+        WHERE hr_co_id_fk=#{coId} AND hr_end_dt &gt;= CURDATE()
+    </select>
+
+    <!-- 기업 본인이 올린 채용 공고 리스트 -->
+    <select id="getHiresByCompany" parameterType="String" resultType="com.stackup.stackup.domain.Hire">
+        SELECT * FROM st_hire WHERE hr_co_id_fk=#{coId} AND hr_end_dt &gt;= CURDATE()
+    </select>
+
+    <!-- 내가 올린 공고 보기 -->
+    <select id="myProjects" parameterType="String" resultType="com.stackup.stackup.domain.Project">
+        SELECT * FROM st_project WHERE pj_user_id=#{userId} order by pj_num DESC
+    </select>
+
+    <!-- 내가 지원한 공고 보기 -->
+    <select id="myApplyProjects" parameterType="String" resultType="com.stackup.stackup.domain.Project">
+        SELECT * FROM st_project
+        WHERE pj_num in (
+            SELECT pa_pj_num FROM st_project_apply
+            WHERE pa_user_id=#{userId} )
+        order by pj_num DESC
+    </select>
+
+    <!-- 유저가 지원한 진행 중인 공고 수 -->
+    <select id="countUserRegister" parameterType="string" resultType="Integer">
+        SELECT COUNT(*) FROM st_hire_apply
+        WHERE ha_user_id = #{userId}
+          AND ha_hr_num IN (
+            SELECT hr_num FROM st_hire WHERE hr_end_dt >= CURDATE()
+        )
+    </select>
+
+    <!-- 유저가 지원한 공고 리스트 -->
+    <select id="selectOngoingHiresByUserId" parameterType="string" resultType="com.stackup.stackup.domain.Hire">
+        select * from st_hire where hr_num in ( select ha_hr_num from st_hire_apply
+        where ha_user_id=#{userId} ) and hr_end_dt &gt;= CURDATE()
+    </select>
+
+    <!-- 해당 공고에 지원자 수 겨자오기 -->
+    <select id="getApplyCountByHrNum" resultType="int" parameterType="int">
+        SELECT COUNT(*) FROM st_hire_apply WHERE ha_hr_num = #{hrNum}
+    </select>
+
+    <!-- 이메일 인증 용 유저 찾기 -->
+    <select id="findUserByInfo" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user
+        WHERE user_name = #{userName}
+          AND user_birth = #{userBirth}
+          AND user_tel = #{userTel}
+          AND user_email = #{userEmail}
+    </select>
+
+    <!-- 프로젝트 지원자 목록 -->
+    <select id="findProjectApplicant" parameterType="int" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id in
+            ( SELECT pa_user_id FROM st_project_apply WHERE pa_pj_num=#{pjNum})
+    </select>
+
+    <!-- 채용 공고 지원자 목록 -->
+    <select id="findHireApplicant" parameterType="int"  resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user WHERE user_id in
+            ( SELECT ha_user_id FROM st_hire_apply WHERE ha_hr_num=#{hrNum})
+    </select>
+
+    <!-- 이거는 보안해야해서 한번만 실행하고 지워야함 or 주석-->
+    <!-- 전체 기업 조회 -->
+    <select id="findAllCompaniesY" resultType="com.stackup.stackup.domain.Company">
+        SELECT * FROM st_company
+    </select>
+
+    <!-- 기업 비밀번호 업데이트 -->
+    <update id="updateCompanyPasswordY" parameterType="com.stackup.stackup.domain.Company">
+        UPDATE st_company
+        SET co_pwd = #{coPwd}
+        WHERE co_id = #{coId}
+    </update>
+
+    <select id="findAllUsersY" resultType="com.stackup.stackup.domain.User">
+        SELECT * FROM st_user
+    </select>
+
+    <update id="updateUserPasswordY" parameterType="com.stackup.stackup.domain.User">
+        UPDATE st_user
+        SET user_pwd = #{userPwd}
+        WHERE user_id = #{userId}
+    </update>
+
+</mapper>

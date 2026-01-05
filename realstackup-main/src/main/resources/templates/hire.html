@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>채용 공고</title>
+    <link rel="stylesheet" href="/css/hire.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+<div th:replace="~{header :: header}"></div>
+
+<div class="hire-container">
+    <h1 class="hire-main-title">채용 공고</h1>
+
+    <div class="hire-search-bar">
+        <input type="text" id="hireSearchInput" class="hire-search-input" placeholder="채용공고 검색">
+        <span id="clearInputBtn" class="clear-input-btn" style="display: none;">X</span>
+        <div class="hire-search-divider"></div>
+        <button class="hire-search-btn">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+
+    <button class="hire-register-btn" onclick="window.location='/hireRegister'"
+            th:if="${session.loginCompany != null}">채용 공고 등록</button>
+
+    <div class="hire-tabs-wrapper">
+        <div class="hire-tabs">
+            <div class="hire-tab active" onclick="showTab('ing')">진행중인 공고</div>
+            <div class="hire-tab" onclick="showTab('end')">마감된 공고</div>
+        </div>
+        <div class="hire-tabs-line"></div>
+    </div>
+
+    <!-- 진행중인 공고 -->
+    <div class="hire-list" id="hire-ing">
+        <div class="hire-card" th:each="hire : ${ingHires}"
+             th:onclick="|location.href='/hireContent?hrNum=${hire.hrNum}'|">
+
+            <!-- 왼쪽: 회사 이름 -->
+            <div class="hire-left">
+                <div class="hire-company" th:text="${hire.BNm}">기업명</div>
+                <div class="hire-sub" th:text="${hire.coSize}">중견기업</div>
+            </div>
+
+            <!-- 가운데: 제목, 태그, 상세 -->
+            <div class="hire-center">
+                <div class="hire-title" th:text="${hire.hrName}">채용 제목</div>
+
+                <div class="hire-tags">
+                    <span class="hire-tag"
+                          th:each="tag : ${#strings.arraySplit(hire.hrKeyword, ',')}"
+                          th:text="${tag}">태그</span>
+                </div>
+
+                <div class="hire-meta-line">
+                    <span th:text="'경력: ' + ${hire.hrCar}">경력: 무관</span>
+
+                    <span th:if="${hire.hrDate}">
+                        <span class="pipe-divider">|</span>
+                        <span th:text="'근무시간: ' + ${hire.hrDate}">근무시간: -</span>
+                    </span>
+
+                    <span th:if="${hire.hrSalary}">
+                        <span class="pipe-divider">|</span>
+                        <span th:text="'연봉: ' + ${hire.hrSalary}">연봉: 협의</span>
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- 오른쪽: 지원 버튼 + 마감일 -->
+            <div class="hire-right" th:if="${user != null}">
+                <form th:action="@{/hireApply}" method="post" th:if="${hire.checkedHire == null or hire.checkedHire == 0}">
+                    <input type="hidden" name="hireNum" th:value="${hire.hrNum}">
+                    <input type="hidden" name="hrBNm" th:value="${hire.bNm}">
+                    <button type="submit" class="hire-apply-btn">지원하기</button>
+                </form>
+
+                <button class="hire-end-btn"
+                        th:if="${hire.checkedHire == 1}" disabled>
+                    지원 완료
+                </button>
+                <div class="hire-deadline" th:text="'~' + ${hire.hrEndDt}">~04/14(월)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 마감된 공고 -->
+    <div class="hire-list" id="hire-end" style="display: none;">
+        <div class="hire-card" th:each="hire : ${endHires}">
+            <div class="hire-left">
+                <div class="hire-company" th:text="${hire.BNm}">기업명</div>
+                <div class="hire-sub" th:text="${hire.coSize}">중견기업</div>
+            </div>
+
+            <!-- 가운데: 제목, 태그, 상세 -->
+            <div class="hire-center">
+                <div class="hire-title" th:text="${hire.hrName}">채용 제목</div>
+
+                <div class="hire-tags">
+                    <span class="hire-tag"
+                          th:each="tag : ${#strings.arraySplit(hire.hrKeyword, ',')}"
+                          th:text="${tag}">태그</span>
+                </div>
+
+                <div class="hire-meta-line">
+                    <span th:text="'경력: ' + ${hire.hrCar}">경력: 무관</span>
+
+                    <span th:if="${hire.hrDate}">
+                        <span class="pipe-divider">|</span>
+                        <span th:text="'근무시간: ' + ${hire.hrDate}">근무시간: -</span>
+                    </span>
+
+                    <span th:if="${hire.hrSalary}">
+                        <span class="pipe-divider">|</span>
+                        <span th:text="'연봉: ' + ${hire.hrSalary}">연봉: 협의</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="hire-right" th:if="${user != null}">
+                <button class="hire-end-btn">지원 불가능</button>
+                <div class="hire-deadline" th:text="'~' + ${hire.hrEndDt}">~04/14(월)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(type) {
+        document.getElementById("hire-ing").style.display = type === 'ing' ? 'block' : 'none';
+        document.getElementById("hire-end").style.display = type === 'end' ? 'block' : 'none';
+
+        const tabs = document.querySelectorAll(".hire-tab");
+        tabs.forEach(tab => tab.classList.remove("active"));
+        document.querySelector(`.hire-tab[onclick*="${type}"]`).classList.add("active");
+    }
+
+    const input = document.getElementById("hireSearchInput");
+    const clearBtn = document.getElementById("clearInputBtn");
+    const searchBtn = document.querySelector(".hire-search-btn");
+
+    const hireCards = document.querySelectorAll(".hire-card");
+
+    input.addEventListener("input", () => {
+        clearBtn.style.display = input.value ? "inline" : "none";
+    });
+
+    clearBtn.addEventListener("click", () => {
+        input.value = "";
+        clearBtn.style.display = "none";
+        hireCards.forEach(card => {
+            card.style.display = "";
+        });
+    });
+
+    function searchJobs() {
+        const keyword = input.value.trim().toLowerCase();
+
+        hireCards.forEach(card => {
+            const title = card.querySelector(".hire-title")?.textContent.toLowerCase() || "";
+            const tags = Array.from(card.querySelectorAll(".hire-tag")).map(tag => tag.textContent.toLowerCase()).join(" ");
+            const company = card.querySelector(".hire-company")?.textContent.toLowerCase() || "";
+            const career = card.querySelector(".hire-meta-line")?.textContent.toLowerCase() || "";
+
+            const combined = title + tags + company + career;
+
+            if (combined.includes(keyword)) {
+                card.style.display = "";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    }
+
+    searchBtn.addEventListener("click", searchJobs);
+
+    input.addEventListener("keyup", (e) => {
+        if (e.key === "Enter") {
+            searchJobs();
+        }
+    });
+</script>
+</body>
+</html>

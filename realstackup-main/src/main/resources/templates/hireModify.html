@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>채용 공고 수정</title>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="css/hireRegister.css">
+</head>
+<body>
+
+<div class="container">
+    <h1 class="page-title full-width">채용 공고 수정</h1>
+
+    <form id="hireForm" action="/modifyHire" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="hrNum" th:value="${hire.hrNum}">
+        <!-- 기본 정보 -->
+        <div class="section">
+            <h2>기본 정보</h2>
+            <div class="form-grid full">
+                <div class="form-group">
+                    <label for="title">채용 제목</label>
+                    <!-- 기존 제목값 표시 -->
+                    <input type="text" id="title" name="hrName" th:value="${hire.hrName}" required>
+                </div>
+            </div>
+            <div class="form-grid full">
+                <div class="form-group">
+                    <label for="endDate">공고 마감일</label>
+                    <!-- 기존 마감일값 표시 -->
+                    <input type="text" id="endDate" name="hrEndDt" placeholder="예: yyyy-mm-dd / yyyy년 mm월 dd일" th:value="${hire.hrEndDt}" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- 지원자격 및 조건 -->
+        <div class="section">
+            <h2>지원 자격 및 조건</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="salary">급여</label>
+                    <!-- 기존 급여값 표시 -->
+                    <input type="text" id="salary" name="hrSalary" placeholder="예: 3,000만원" th:value="${hire.hrSalary}">
+                </div>
+                <div class="form-group">
+                    <label for="career">경력 조건</label>
+                    <!-- 기존 경력값 표시 -->
+                    <input type="text" id="career" name="hrCar" placeholder="예: 무관, 1년 이상 등" th:value="${hire.hrCar}">
+                </div>
+                <div class="form-group">
+                    <label for="hrDate">근무 시간</label>
+                    <!-- 기존 근무시간값 표시 -->
+                    <input type="text" id="hrDate" name="hrDate" placeholder="예: 주 5일 근무, 탄력근무제 등" th:value="${hire.hrDate}">
+                </div>
+                <div class="form-group">
+                    <label for="apply">지원 방법</label>
+                    <!-- 기존 지원방법값 표시 -->
+                    <input type="text" id="apply" name="hrApply" placeholder="예: 이메일 접수, 홈페이지 접수 등" th:value="${hire.hrApply}">
+                </div>
+            </div>
+        </div>
+
+        <!-- 기술 키워드 -->
+        <div class="section">
+            <h2>기술 키워드</h2>
+            <div class="form-group">
+                <label for="keywords">키워드 (쉼표로 구분)</label>
+                <!-- 기존 키워드값 표시 -->
+                <input type="text" id="keywords" name="hrKeyword" placeholder="예: #Java, #Spring, #React" th:value="${hire.hrKeyword}">
+            </div>
+        </div>
+
+        <!-- 공고 내용 -->
+        <div class="section">
+            <h2>공고 내용</h2>
+            <div class="form-group">
+                <label for="hrContent">상세 내용</label>
+                <div id="editor" style="height: 300px; background: #fff;"></div>
+                <!-- 기존 내용 표시 -->
+                <textarea name="hrContent" id="hrContent" style="display: none;" th:text="${hire.hrContent}"></textarea>
+            </div>
+        </div>
+
+        <!-- 이미지 업로드 -->
+        <input type="hidden" name="originImg" th:value="${hire.hrImg}">
+        <div class="section">
+            <h2>템플릿 이미지</h2>
+            <div class="form-group">
+                <!-- 파일 업로드 input -->
+                <input type="file" id="templateFileInput" name="hrImgFile" accept="image/*" style="display: none;" />
+
+                <!-- 이미지 선택 버튼 -->
+                <button type="button" onclick="document.getElementById('templateFileInput').click()" class="template-upload-btn">
+                    템플릿 이미지 선택
+                </button>
+
+                <!-- 미리보기 + 삭제 + 파일이름 -->
+                <div id="templatePreviewWrapper">
+                    <div id="templatePreviewHeader" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <div id="templateFilename" class="template-filename" style="font-size: 14px; color: #444;"></div>
+                        <button type="button" onclick="removeTemplate()"
+                                style="color: #dc3545; font-size: 18px; border: none; background: none; cursor: pointer;">❌</button>
+                    </div>
+                    <div id="templatePreview" class="template-preview" style="margin-top: 8px;">
+                        <img th:if="${hire.hrImg != null}" th:src="@{${hire.hrImg}}" alt="템플릿 미리보기" style="max-width: 100%; border-radius: 6px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- 버튼 영역 -->
+        <div class="form-btn-group">
+            <button type="submit" class="submit-btn">수정하기</button>
+            <button type="button" class="cancel-btn" onclick="window.location.href='/hire'">수정취소</button>
+        </div>
+    </form>
+</div>
+
+<!-- 스크립트 -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ko.js"></script>
+<script>
+    const quill = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: '공고 내용을 입력하세요.',
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const hrContent = document.getElementById("hrContent").value;
+        quill.root.innerHTML = hrContent;
+    });
+
+    // flatpickr 설정
+    const endDateElement = document.getElementById("endDate");
+    const hireEndDate = /*[[${hire.hrEndDt}]]*/ endDateElement.value; // 서버에서 전달된 날짜값 가져오기
+
+    flatpickr(endDateElement, {
+        locale: "ko",
+        dateFormat: "Y-m-d",
+        allowInput: true,
+        inline: true, // 달력 항상 열기
+        altInput: true,
+        altFormat: "Y년 m월 d일",
+        defaultDate: hireEndDate ? hireEndDate : new Date(), // 만약 hireEndDate가 있으면 그 날짜를, 아니면 오늘 날짜로 설정
+        minDate: "today",
+        onOpen: function() {
+            // flatpickr가 열린 후, 스크롤을 방지하기 위한 처리
+            setTimeout(function() {
+                window.scrollTo(0, window.pageYOffset);
+            }, 0);
+        },
+        position: "auto", // 달력의 위치가 고정되지 않도록
+        static: true      // 페이지 스크롤과 관계없이 달력이 항상 보이도록 처리
+    });
+
+    document.getElementById("endDate").addEventListener("focus", function (event) {
+        event.preventDefault();
+    });
+
+    // 이미지 미리보기 처리
+    document.getElementById('templateFileInput').addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('이미지 파일(jpg, png, gif)만 업로드 가능합니다.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            document.getElementById('templatePreview').innerHTML = `
+    <img src="${e.target.result}" alt="템플릿 미리보기" style="max-width: 100%; border-radius: 6px;">
+  `;
+            document.getElementById('templateFilename').textContent = file.name;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function removeTemplate() {
+        document.getElementById('templateFileInput').value = '';
+        document.getElementById('templatePreview').innerHTML = '';
+        document.getElementById('templateFilename').textContent = '';
+    }
+
+    document.getElementById('hireForm').addEventListener('submit', function () {
+        document.getElementById('hrContent').value = quill.root.innerHTML.trim();
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로필 페이지</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+
+  <link rel="stylesheet" th:href="@{/css/main.css}">
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 수정 버튼 클릭 시
+      let isEditMode = false;
+
+      document.getElementById("edit-name").addEventListener("click", function () {
+        // 연필 아이콘 숨기기 / 수정 버튼 보이기
+        isEditMode = true;
+        document.getElementById("edit-name").style.display = "none";
+        document.getElementById("edit-button").style.display = "block";
+        // PDF 업로드 input도 보여주기
+        document.getElementById("userPfFile").style.display = "block";
+
+
+        // 모든 .profile_f 요소에 대해
+        document.querySelectorAll(".profile_f2").forEach(function (pTag) {
+          const name = pTag.getAttribute("name");
+          const inputTag = document.querySelector(`textarea[name='${name}'], input[name='${name}']`);
+
+          if (inputTag) {
+            inputTag.style.display = "block"; // input 또는 textarea 보이기
+            pTag.style.display = "none";      // p 숨기기
+            inputTag.value = pTag.textContent.trim(); // p 내용을 input 또는 textarea에 복사
+          }
+        });
+
+        const portfolioP = document.querySelector('p[name="userPf"]');
+        const fileInput = document.getElementById('userPfFile');
+
+        // p를 클릭하면 파일 선택 창 오픈
+        portfolioP.addEventListener('click', function () {
+          fileInput.click();
+        });
+
+        // 파일 선택 후 p 태그 내용 갱신 (UI 용)
+        fileInput.addEventListener('change', function () {
+          const file = fileInput.files[0];
+          if (file && file.type === "application/pdf") {
+            portfolioP.innerHTML = `<a href="#">${file.name}</a>`; // 일단 이름만 보여줌
+          } else {
+            alert("PDF 파일만 업로드 가능합니다.");
+            fileInput.value = ''; // 리셋
+          }
+        });
+
+      });
+
+      // 이미지 클릭 시 파일 선택 input 클릭
+      document.getElementById("profile-img").addEventListener("click", function () {
+        if (isEditMode) {
+          document.getElementById("profile-file").click();
+        }
+      });
+
+      // 이미지 선택 시 미리보기
+      document.getElementById("profile-file").addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            document.getElementById("profile-img").src = e.target.result; // 미리보기 반영
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+
+      // 수정하기 버튼 클릭 시
+      document.getElementById("edit-button").addEventListener("click", function () {
+        // 연필 아이콘 보이기 / 수정 버튼 숨기기
+        isEditMode = false;
+        document.getElementById("edit-name").style.display = "block";
+        document.getElementById("edit-button").style.display = "none";
+
+        // ✅ 유효성 검사
+
+        const cmt = document.querySelector('input[name="userCmt"]').value.trim();
+
+        if (cmt.length > 50) {
+          alert("한줄 소개는 50자 이하로 입력해주세요.");
+          return;
+        }
+
+        // 모든 .profile_f 요소에 대해
+        document.querySelectorAll(".profile_f2").forEach(function (pTag) {
+          const name = pTag.getAttribute("name");
+          const inputTag = document.querySelector(`textarea[name='${name}'], input[name='${name}']`);
+
+          if (inputTag) {
+            const updatedValue = inputTag.value.trim();
+            pTag.textContent = updatedValue;   // input 또는 textarea 내용을 p에 반영
+            pTag.style.display = "block";      // p 보이기
+            inputTag.style.display = "none";   // input 또는 textarea 숨기기
+          }
+        });
+
+        // 폼 제출
+        document.querySelector('form[action="/updateProfile"]').submit();
+      });
+
+    });
+
+    function handleStarClick(element) {
+      const icon = element.querySelector('i');
+      const isAdding = icon.classList.contains('bi-star'); // 비어있으면 추가
+
+      const coId = element.dataset.coid;
+      const coLogo = element.dataset.cologo;
+      const coName = element.dataset.coname;
+      const coCnt = element.dataset.cocnt;
+      const itType = element.dataset.type === 'person' ? 1 : 2;
+
+      const interestData = {
+        itUserId: coId,
+        itType: itType,
+        itImg: coLogo,
+        itName: coName,
+        itCnt: coCnt
+      };
+
+      const url = isAdding ? '/interest/add' : '/interest/delete';
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(interestData)
+      })
+              .then(res => {
+                if (!res.ok) throw new Error('서버 오류');
+
+                // 북마크 상태 변경
+                icon.classList.toggle('bi-star', !isAdding);
+                icon.classList.toggle('bi-star-fill', isAdding);
+                icon.style.color = isAdding ? 'gold' : '';
+
+                // 메시지 띄우기
+                const message = isAdding
+                        ? '⭐ 북마크에 추가되었습니다!'
+                        : '❌ 북마크에서 삭제되었습니다.';
+                showBookmarkAlert(message);
+              })
+              .catch(() => {
+                showBookmarkAlert("❌ 서버 오류! 다시 시도해주세요.");
+              });
+    }
+
+
+    function showBookmarkAlert(message) {
+      const alert = document.getElementById("bookmarkAlert");
+      alert.innerHTML = `${message} <button type="button" class="btn-close" onclick="hideBookmarkAlert()"></button>`;
+      alert.style.display = "block";
+
+      setTimeout(() => {
+        alert.style.display = "none";
+      }, 1000);
+    }
+
+    function hideBookmarkAlert() {
+      const alert = document.getElementById("bookmarkAlert");
+      alert.style.display = "none";
+    }
+
+  </script>
+
+</head>
+<body>
+
+<div th:replace="~{header :: header}"></div>
+
+<!-- 북마크 알림 메시지 -->
+<div id="bookmarkAlert" class="alert alert-success alert-dismissible fade show" role="alert" style="display: none; position: fixed; bottom: 0px; right: 10px; z-index: 9999;">
+  북마크에 추가되었습니다!
+  <button type="button" class="btn-close" onclick="hideBookmarkAlert()"></button>
+</div>
+
+<div class="main_container">
+
+  <div class="main_left">
+    <form action="/updateProfile" method="POST" enctype="multipart/form-data">
+      <div class="section profile">
+        <div class="profile-top">
+          <img id="profile-img"
+               th:src="@{'/' + ${user.userImg}}"
+               alt="Profile Image"
+               style="cursor: pointer;"
+               onerror="this.onerror=null; this.src='/images/person.jpg';">
+          <input type="file" name="userImg" id="profile-file" accept="image/*" style="display: none;">
+          <div>
+            <div class="profile_intro main_name">
+              <div style="display: flex">
+                <strong style="margin-right: 5px">이름 : </strong>
+                <p class="profile_f name-text" id="name" name="userName" th:text="${user.userName}"></p>
+              </div>
+
+              <!-- 연필 아이콘 (수정 전) -->
+              <i class="bi bi-pencil pencil-icon edit-icon" id="edit-name"
+                 th:style="${modifyauth} ? 'display: block;' : 'display: none;'"></i>
+              <!-- 수정하기 버튼 (수정 후) -->
+              <button id="edit-button" type="button" class="btn btn-link" style="display: none;">수정하기</button>
+            </div>
+
+            <!-- 주소 -->
+            <div style="padding: 5px; margin-left: 30px; font-size: 15px">
+              <strong style="margin-right: 5px;">주소 : </strong>
+              <span class="profile_f" name="userAddr" th:text="${user.userAddr}">주소가 여기에 표시됩니다.</span>
+            </div>
+
+            <!-- 전화번호 -->
+            <div class="profile_intro">
+              <strong style="margin-right: 5px">전화번호 : </strong>
+              <p class="profile_f" name="userTel" th:text="${user.userTel}">전화번호가 여기에 표시됩니다.</p>
+
+            </div>
+
+            <!-- 이메일 -->
+            <div class="profile_intro">
+              <strong style="margin-right: 5px">이메일 : </strong>
+              <p class="profile_f" name="userEmail" th:text="${user.userEmail}">이메일 여기에 표시됩니다.</p>
+
+            </div>
+
+            <!-- 생일 -->
+            <div class="profile_intro">
+              <strong style="margin-right: 5px">생일 : </strong>
+              <p class="profile_f" name="userBirth" th:text="${user.userBirth}">생일이 여기에 표시됩니다.</p>
+
+            </div>
+          </div>
+        </div>
+
+
+        <!-- 한줄 소개 -->
+        <div class="profile-bottom">
+          <strong style="margin-right: 5px; width: 80px">한줄 소개</strong>
+          <p class="profile_f2" style="width: 80%; margin-top: 15px" name="userCmt" th:text="${user.userCmt}">한줄 소개</p>
+          <input type="text" name="userCmt" th:value="${user.userCmt}" style="display: none;" class="form-control" />
+        </div>
+
+
+      </div>
+
+      <!-- 자기소개 -->
+      <div class="section">
+        <p><strong>자기소개</strong></p>
+        <p class="profile_f2" name="userIntro" th:text="${user.userIntro}">자기소개가 여기에 표시됩니다.</p>
+        <textarea name="userIntro" th:text="${user.userIntro}" style="display: none;" class="form-control"></textarea>
+      </div>
+
+      <!-- 학력 -->
+      <div class="section">
+        <p><strong>학력</strong></p>
+        <p class="profile_f2" name="userEdu" th:text="${user.userEdu}">학력이 여기에 표시됩니다.</p>
+        <textarea name="userEdu" th:text="${user.userEdu}" style="display: none;" class="form-control"></textarea>
+      </div>
+
+      <!-- 경력 -->
+      <div class="section">
+        <p><strong>경력</strong></p>
+        <p class="profile_f2" name="userExp" th:text="${user.userExp}">경력이 여기에 표시됩니다.</p>
+        <textarea name="userExp" th:text="${user.userExp}" style="display: none;" class="form-control"></textarea>
+      </div>
+
+      <!-- 보유기술 -->
+      <div class="section">
+        <p><strong>보유기술</strong></p>
+        <p class="profile_f2" name="userSkill" th:text="${user.userSkill}">보유 기술이 여기에 표시됩니다.</p>
+        <textarea name="userSkill" th:text="${user.userSkill}" style="display: none;" class="form-control"></textarea>
+      </div>
+
+      <!-- 자격/수상 -->
+      <div class="section">
+        <p><strong>자격/수상</strong></p>
+        <p class="profile_f2" name="userCf" th:text="${user.userCf}">자격/수상 내역이 여기에 표시됩니다.</p>
+        <textarea name="userCf" th:text="${user.userCf}" style="display: none;" class="form-control"></textarea>
+      </div>
+
+      <div class="section" style="height: 120px; border-radius: 0px ">
+        <p><strong>포트폴리오</strong></p>
+
+        <!-- 표시 영역: 파일명 보여주고, 클릭 시 다운로드 -->
+        <p class="profile_f2" style="padding: 0" name="userPf">
+          <a th:href="@{/downloadPortfolio(fileName=${user.userPf})}"
+             th:text="${#strings.substringAfter(user.userPf, '_')}"></a>
+        </p>
+        <!-- 숨겨진 PDF 업로드 필드 -->
+        <input type="file" name="userPf" id="userPfFile" accept="application/pdf" style="display: none;" />
+
+
+      </div>
+
+
+    </form>
+  </div>
+
+
+  <div class="main_right">
+    <div class="recruit-box">
+      <div class="recruit-header">
+        <strong>내가 지원한 공고</strong>
+        <span style="color: #2a5d84;">현재 채용중 <span th:text="${countIngHire}">0</span>건</span>
+      </div>
+
+        <!-- 클릭 가능한 경우 (modifyauth == true) -->
+        <div th:each="hire : ${hiresByCoId}"
+             class="recruit-card"
+             th:if="${modifyauth}"
+             th:onclick="|location.href='/hireContent?hrNum=${hire.hrNum}'|"
+             style="cursor: pointer;">
+          <div class="asdf">
+            <strong class="hire-title" th:text="${hire.hrName}">기업 A 채용공고</strong>
+            <div class="tags">
+              <th:block th:each="keyword : ${#strings.arraySplit(hire.hrKeyword, ',')}">
+                <span th:text="${keyword}">#키워드</span>
+              </th:block>
+            </div>
+          </div>
+          <div class="date">
+            <span th:text="'~'+ ${hire.hrEndDt}">~ 2025.04.30</span>
+          </div>
+        </div>
+
+        <!-- 클릭 불가능한 경우 (modifyauth == false) -->
+        <div th:each="hire : ${hiresByCoId}"
+             class="recruit-card"
+             th:unless="${modifyauth}"
+             style="cursor: default;">
+          <div class="asdf">
+            <strong class="hire-title" th:text="${hire.hrName}">기업 A 채용공고</strong>
+            <div class="tags">
+              <th:block th:each="keyword : ${#strings.arraySplit(hire.hrKeyword, ',')}">
+                <span th:text="${keyword}">#키워드</span>
+              </th:block>
+            </div>
+          </div>
+          <div class="date">
+            <span th:text="'~'+ ${hire.hrEndDt}">~ 2025.04.30</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-box">
+      <div><strong>관심 기업</strong></div>
+
+      <div class="sidebar-box-item" th:each="company : ${companies}">
+        <img th:src="@{${company.itImg}}" class="item-profile-img" onerror="this.src='/images/noimg.png'">
+
+        <!-- 기업명 클릭 영역 -->
+        <th:block th:if="${modifyauth}">
+          <form th:action="@{/company/detailCnt}" method="post" style="display: inline;">
+            <input type="hidden" name="itCnt" th:value="${company.itCnt}" />
+            <button type="submit" class="btn btn-link p-0 m-0 align-baseline" style="text-decoration: none;">
+              <span th:text="${company.itName}">기업명</span>
+            </button>
+          </form>
+        </th:block>
+        <th:block th:if="${!modifyauth}">
+      <span class="btn btn-link p-0 m-0 align-baseline text-muted" style="text-decoration: none;"
+            th:text="${company.itName}">기업명</span>
+        </th:block>
+
+        <!-- 북마크 버튼은 기존 그대로 유지 -->
+        <button class="star"
+                th:if="${modifyauth}"
+                onclick="handleStarClick(this)"
+                th:data-coid="${company.itUserId}"
+                th:data-cologo="${company.itImg}"
+                th:data-coname="${company.itName}"
+                th:data-cocnt="${company.itCnt}">
+          <i th:class="${company.itCnt > 0} ? 'bi bi-star-fill' : 'bi bi-star'"
+             th:style="${company.itCnt > 0} ? 'color: gold;' : ''"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-box">
+      <div><strong>관심 인물</strong></div>
+
+      <div class="sidebar-box-item" th:each="person : ${people}">
+        <img th:src="@{${person.itImg}}" class="item-profile-img" onerror="this.src='/images/person.jpg'">
+
+        <!-- 인물명 클릭 시 userCnt를 POST로 보내는 form -->
+        <th:block th:if="${modifyauth}">
+          <form th:action="@{/user/detail}" method="post" style="display: inline;">
+            <input type="hidden" name="userCnt" th:value="${person.itCnt}" />
+            <button type="submit" class="btn btn-link p-0 m-0 align-baseline" style="text-decoration: none;">
+              <span th:text="${person.itName}">인물명</span>
+            </button>
+          </form>
+        </th:block>
+
+        <!-- modifyauth=false일 경우 span만 표시 -->
+        <th:block th:if="${!modifyauth}">
+          <span class="text-secondary" th:text="${person.itName}">인물명</span>
+        </th:block>
+
+        <button class="star"
+                th:if="${modifyauth}"
+                onclick="handleStarClick(this)"
+                th:data-coid="${person.itUserId}"
+                th:data-cologo="${person.itImg}"
+                th:data-coname="${person.itName}"
+                th:data-cocnt="${person.itCnt}"
+                data-type="person">
+          <i th:class="${person.itCnt > 0} ? 'bi bi-star-fill' : 'bi bi-star'"
+             th:style="${person.itCnt > 0} ? 'color: gold;' : ''"></i>
+        </button>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- main.html -->
+<script th:inline="javascript">
+  const openModal = /*[[${openModal} ?: false]]*/ false;
+
+  if (String(openModal) === 'true' && sessionStorage.getItem('openModalShown') !== 'true') {
+    const passwordModal = new bootstrap.Modal(document.getElementById('passwordCheckModal'));
+    passwordModal.show();
+    sessionStorage.setItem('openModalShown', 'true');
+  }
+</script>
+
+<script>
+  // 페이지 로딩 끝나면 플래그 제거
+  window.addEventListener('DOMContentLoaded', function () {
+    sessionStorage.removeItem('openModalShown');
+  });
+</script>
+
+
+
+
+
+</body>
+
+</html>

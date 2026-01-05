@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>STACK UP 개인회원 로그인</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+
+<!-- 로고 영역 -->
+<div class="container text-center login-container">
+  <div class="logo-area mb-4">
+    <img src="/images/stackup.png" alt="logo" class="logo-img">
+  </div>
+
+  <!-- 회원 유형 선택 탭 -->
+  <div class="login-tabs mb-3">
+    <a href="/login"  class="tab active text-decoration-none">개인회원</a>
+    <span class="divider">|</span>
+    <a href="/cologin" class="tab text-decoration-none">기업회원</a>
+  </div>
+
+  <!-- 로그인 폼 -->
+  <div class="login-box mx-auto p-4">
+    <form action="/login" method="post">
+      <div class="mb-3">
+        <input type="text" name="userId"
+               th:class="'form-control input-box ' + (${errorField} == 'userId' ? 'is-invalid' : '')"
+               placeholder="아이디" th:value="${param.userId}">
+        <div class="invalid-feedback" th:if="${errorField} == 'userId'" th:text="${error}"></div>
+      </div>
+      <div class="mb-3">
+        <input type="password" name="userPwd"
+               th:class="'form-control input-box ' + (${errorField} == 'userPwd' ? 'is-invalid' : '')"
+               placeholder="비밀번호">
+        <div class="invalid-feedback" th:if="${errorField} == 'userPwd'" th:text="${error}"></div>
+      </div>
+      <button type="submit" class="btn login-btn w-100">로그인</button>
+      <div class="invalid-feedback" th:if="${errorField} == 'social'" th:text="${error}"></div>
+      <div class="or" style="margin:20px">또는</div>
+      <a href="/oauth2/authorization/google" class="btn sns-btn w-100 d-flex align-items-center justify-content-center gap-2 mb-2" style="background-color: #ffffff; color: #2b2b2b; border: 2px solid #2b2b2b;">
+        <img src="https://cdn-icons-png.flaticon.com/512/281/281764.png" width="20" height="20"> Google 계정으로 로그인
+      </a>
+      <a href="/oauth2/authorization/naver" class="btn sns-btn w-100 d-flex align-items-center justify-content-center gap-2 mb-2" style="background-color: #03c75a; color: white; border: none;">
+        <img th:src="@{/images/btnW_아이콘사각.png}" width="20" height="20"> Naver 계정으로 로그인
+      </a>
+      <a href="/oauth2/authorization/kakao" class="btn sns-btn w-100 d-flex align-items-center justify-content-center gap-2" style="background-color: #fee500; color: #3c1e1e; border: none;">
+        <img src="/images/kakao.png" alt="Kakao" width="20" height="20"> Kakao 계정으로 로그인
+      </a>
+      <div class="signup-link mt-3">
+        STACK UP이 처음이신가요? <a href="/fsignup" style="color:#2a5d84">회원가입하기</a>
+      </div>
+      <div>
+        <!-- 아이디 찾기 버튼 -->
+        <div class="text-center mt-3 findbtn">
+          <button type="button" class="btn btn-link p-0" style="color:#2a5d84" data-bs-toggle="modal" data-bs-target="#findIdModal">
+            아이디 찾기
+          </button>
+          <span style="margin: 20px; color: #444444;"> | </span>
+          <button type="button" class="btn btn-link p-0" style="color:#2a5d84" data-bs-toggle="modal" data-bs-target="#findPswdModal">
+            비밀번호 찾기
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- 아이디 찾기 모달 -->
+<div class="modal fade" id="findIdModal" style="margin-top: 150px" tabindex="-1" aria-labelledby="findIdModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title" id="findIdModalLabel">아이디 찾기</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <form action="/find-id" method="post" id="findIdForm" onsubmit="showLoadingMessage()">
+          <!-- 이름 -->
+          <div class="mb-3">
+            <input type="text" name="userName" class="form-control"
+                   th:classappend="${errorField} == 'userName' ? ' is-invalid' : ''"
+                   placeholder="이름" th:value="${formData?.userName}">
+            <div class="invalid-feedback text-center"
+                 th:if="${errorField} == 'userName'"
+                 th:text="${error}"></div>
+          </div>
+
+          <!-- 생일 -->
+          <div class="mb-3">
+            <input type="text" name="userBirth" class="form-control"
+                   th:classappend="${errorField} == 'userBirth' ? ' is-invalid' : ''"
+                   placeholder="생일 (YYYYMMDD)" th:value="${formData?.userBirth}">
+            <div class="invalid-feedback text-center"
+                 th:if="${errorField} == 'userBirth'"
+                 th:text="${error}"></div>
+          </div>
+
+          <!-- 전화번호 -->
+          <div class="mb-3">
+            <input type="text" name="userTel" class="form-control"
+                   th:classappend="${errorField} == 'userTel' ? ' is-invalid' : ''"
+                   placeholder="전화번호" th:value="${formData?.userTel}">
+            <div class="invalid-feedback text-center"
+                 th:if="${errorField} == 'userTel'"
+                 th:text="${error}"></div>
+          </div>
+
+          <!-- 이메일 -->
+          <div class="mb-3">
+            <input type="email" name="userEmail" class="form-control"
+                   th:classappend="${errorField == 'userEmail' or errorField == 'coNoSearch' ? ' is-invalid' : ''}"
+                   placeholder="이메일" th:value="${formData?.userEmail}">
+            <div class="invalid-feedback text-center"
+                 th:if="${errorField == 'userEmail' or errorField == 'coNoSearch'}"
+                 th:text="${error}"></div>
+          </div>
+
+          <!-- 로딩 메시지 영역 -->
+          <div id="emailSendingMsg" class="text-center mt-3" style="display: none;">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">이메일을 보내는 중입니다...</p>
+          </div>
+
+          <div class="modal-footer p-0 mt-3">
+            <button type="submit" class="btn btn-primary w-100" id="findIdSubmitBtn">아이디 전송</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 비밀번호 찾기 모달 -->
+<div class="modal fade" id="findPswdModal" tabindex="-1" aria-hidden="true" style="margin-top: 150px">
+  <div class="modal-dialog">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title">비밀번호 찾기</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Step 1: 아이디 + 이메일 -->
+        <div id="step1">
+          <input type="text" id="verifyUserId" class="form-control mb-2" placeholder="아이디">
+          <input type="email" id="verifyUserEmail" class="form-control mb-2" placeholder="이메일">
+          <button type="button" class="btn btn-primary w-100" id="sendVerifyBtn" onclick="sendVerifyCode()">인증 코드 받기</button>
+          <div id="verifyUserError" class="text-danger text-center mt-2" style="display:none;"></div>
+        </div>
+
+        <!-- Step 2: 인증 코드 입력 -->
+        <div id="step2" style="display: none;">
+          <input type="text" id="inputCode" class="form-control mb-2" placeholder="인증코드 입력 (예: A8X5Z1)">
+          <div id="timer" class="text-danger text-center mb-2">05:00</div>
+          <button type="button" class="btn w-100" style="background-color: #0d6efd; color: white;" onclick="checkVerifyCode()">확인</button>
+          <div id="codeError" class="text-danger text-center mt-2" style="display:none;"></div>
+        </div>
+
+        <!-- 인증코드 전송 로딩 메시지 -->
+        <div id="codeSendingMsg" class="text-center mt-3" style="display: none;">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2">인증 코드를 이메일로 전송 중입니다...</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 비밀번호 변경 모달 -->
+<div class="modal fade" id="resetPswdModal" style="margin-top: 250px" tabindex="-1" aria-labelledby="resetPswdModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title" id="resetPswdModalLabel">비밀번호 변경</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <form id="resetPasswordForm" action="/reset-password" method="post">
+          <input type="hidden" name="userId" id="hiddenUserId" th:value="${userId}">
+
+          <!-- 새 비밀번호 -->
+          <div class="mb-2">
+            <input type="password" name="newPassword"
+                   class="form-control"
+                   placeholder="새 비밀번호"
+                   th:classappend="${(errorField == 'newPassword') or (errorField == 'notMatch')} ? ' is-invalid' : ''">
+            <div class="invalid-feedback text-center"
+                 th:if="${(errorField == 'newPassword') or (errorField == 'newPassword') or (errorField == 'notMatch')}"
+                 th:text="${error}">
+            </div>
+          </div>
+
+          <!-- 비밀번호 확인 -->
+          <div class="mb-2">
+            <input type="password" name="confirmPassword"
+                   class="form-control"
+                   placeholder="비밀번호 확인"
+                   th:classappend="${(errorField == 'confirmPassword') or (errorField == 'notMatch')} ? ' is-invalid' : ''">
+            <div class="invalid-feedback text-center"
+                 th:if="${(errorField == 'newPassword') or (errorField == 'confirmPassword') or (errorField == 'notMatch')}"
+                 th:text="${error}">
+            </div>
+          </div>
+
+          <!-- 버튼 -->
+          <div class="modal-footer p-0 mt-3">
+            <button type="submit" class="btn w-100" style="background-color: #0d6efd; color: white;">비밀번호 변경</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 결과 모달 -->
+<div class="modal fade" id="resultModal" style="margin-top: 250px" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title">알림</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+      </div>
+      <div class="modal-body">
+        <p id="resultMessage" class="text-center fw-bold fs-5"></p>
+      </div>
+      <div class="modal-footer p-0 mt-2">
+        <button type="button" class="btn btn-primary w-100" data-bs-dismiss="modal">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  let remaining = 300;
+  let timerInterval;
+
+  function sendVerifyCode() {
+    const userId = document.getElementById("verifyUserId").value;
+    const userEmail = document.getElementById("verifyUserEmail").value;
+    const button = document.getElementById("sendVerifyBtn");
+
+    // ✅ 로딩 메시지 & 버튼 비활성화
+    button.disabled = true;
+    document.getElementById("codeSendingMsg").style.display = "block";
+    document.getElementById("verifyUserError").style.display = "none";
+
+    fetch('/send-verify-code', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({ userId, userEmail })
+    })
+            .then(res => res.json())
+            .then(data => {
+              // ✅ 로딩 메시지 해제
+              document.getElementById("codeSendingMsg").style.display = "none";
+              button.disabled = false;
+
+              if (data.success) {
+                document.getElementById("step1").style.display = "none";
+                document.getElementById("step2").style.display = "block";
+                sessionStorage.setItem("verifyUserId", userId);
+                startTimer();
+              } else {
+                document.getElementById("verifyUserError").innerText = data.message || "일치하는 회원 정보가 없습니다.";
+                document.getElementById("verifyUserError").style.display = "block";
+              }
+            })
+            .catch(err => {
+              document.getElementById("codeSendingMsg").style.display = "none";
+              button.disabled = false;
+              document.getElementById("verifyUserError").innerText = "서버 오류가 발생했습니다.";
+              document.getElementById("verifyUserError").style.display = "block";
+            });
+  }
+
+  function checkVerifyCode() {
+    const code = document.getElementById("inputCode").value;
+    const userId = sessionStorage.getItem("verifyUserId");
+    const userEmail = document.getElementById("verifyUserEmail").value;
+
+    fetch('/check-verify-code', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({ userId, userEmail, code })
+    })
+            .then(res => res.json())
+            .then(data => {
+              if (data.success) {
+                const findModal = bootstrap.Modal.getInstance(document.getElementById("findPswdModal"));
+                findModal.hide();
+
+                document.getElementById('hiddenUserId').value = userId;
+                const resetModal = new bootstrap.Modal(document.getElementById("resetPswdModal"));
+                resetModal.show();
+              } else {
+                document.getElementById("codeError").innerText = data.message || "인증 코드가 틀렸습니다.";
+                document.getElementById("codeError").style.display = "block";
+              }
+            });
+  }
+
+  function startTimer() {
+    remaining = 300;
+    timerInterval = setInterval(() => {
+      const timerEl = document.getElementById("timer");
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        timerEl.innerText = "⏰ 인증 시간이 만료되었습니다.";
+        document.getElementById("inputCode").disabled = true;
+      } else {
+        const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+        const seconds = String(remaining % 60).padStart(2, '0');
+        timerEl.innerText = `${minutes}:${seconds}`;
+        remaining--;
+      }
+    }, 1000);
+  }
+
+  function showLoadingMessage() {
+    // 로딩 메시지 보이기
+    document.getElementById('emailSendingMsg').style.display = 'block';
+
+    // 아이디 전송 버튼 비활성화
+    document.getElementById('findIdSubmitBtn').disabled = true;
+
+  }
+
+</script>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const errorField = /*[[${errorField}]]*/ null;
+  const userId = /*[[${userId}]]*/ null;
+  const findIdFields = ['userName', 'userBirth', 'userTel', 'userEmail', 'coNoSearch'];
+  const resetPwdFields = ['newPassword', 'confirmPassword', 'notMatch'];
+
+  // 아이디 찾기 실패 시
+  if (findIdFields.includes(errorField)) {
+    const findModal = new bootstrap.Modal(document.getElementById('findIdModal'));
+    findModal.show();
+  }
+
+  // 비밀번호 변경 실패 시
+  if (resetPwdFields.includes(errorField)) {
+    // hidden input에 userId 넣어주기
+    const hiddenUserId = document.getElementById('hiddenUserId');
+    if (hiddenUserId && userId) {
+      hiddenUserId.value = userId;
+    }
+
+    // 모달 열기
+    const resetModal = new bootstrap.Modal(document.getElementById('resetPswdModal'));
+    resetModal.show();
+  }
+
+  // 비밀번호 성공 시
+  const pswdResult = /*[[${pswdResult}]]*/ null;
+  const pswdSuccess = /*[[${pswdSuccess}]]*/ null;
+
+  if (pswdResult) {
+    const modal = new bootstrap.Modal(document.getElementById("resultModal"));
+    document.getElementById("resultMessage").innerText = pswdResult;
+    document.getElementById("resultMessage").style.color = pswdSuccess ? 'green' : 'red';
+    modal.show();
+  }
+  /*]]>*/
+</script>
+
+</body>
+</html>

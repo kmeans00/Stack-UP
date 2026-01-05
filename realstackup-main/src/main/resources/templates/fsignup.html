@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 아이콘, 폰트, CSS -->
+    <link rel="stylesheet" href="css/fsignup.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 단계 표시 -->
+    <div class="step-indicator">
+        <div class="step-circle active">1</div>
+        <div class="step-line inactive"></div>
+        <div class="step-circle">2</div>
+        <div class="step-line inactive"></div>
+        <div class="step-circle">3</div>
+    </div>
+
+
+    <!-- 1단계: 회원 구분 -->
+    <div id="step1" class="step active">
+        <h1>회원가입</h1>
+
+        <div class="member-select-container">
+            <!-- 개인회원 카드 -->
+            <div class="member-card" onclick="selectUserType('personal')">
+                <div class="member-icon"><i class="bi bi-person-circle"></i></div>
+                <div class="member-type">개인회원</div>
+                <div class="member-desc">
+                    프로젝트에 참여하고, 채용에 지원하고,유익한 강의까지.<br>
+                    <strong>개발자를 위한 모든 것!!!</strong>
+                </div>
+                <button class="member-join-btn">가입하기</button>
+            </div>
+
+            <!-- 기업회원 카드 -->
+            <div class="member-card" onclick="selectUserType('company')">
+                <div class="member-icon"><i class="bi bi-building"></i></div>
+                <div class="member-type">기업회원</div>
+                <div class="member-desc">
+                    우리 회사에 딱 맞는 개발자를 찾고 있다면?<br>
+                    <strong>지금 바로 채용 공고를 등록하세요.</strong>
+                </div>
+                <button class="member-join-btn">가입하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2단계: 약관 동의 -->
+    <div id="step2" class="step">
+        <h1>이용 약관</h1>
+        <p>서비스 이용을 위해 아래 약관에 모두 동의해주세요.</p>
+
+        <!-- 이용약관 동의 -->
+        <div class="terms-box">
+            <h5>[이용약관 동의] (필수)</h5>
+            <textarea class="input-box" rows="6" readonly>
+STACK UP의 서비스 이용을 위해 아래 약관에 동의해 주세요.
+
+1. 본인은 만 14세 이상이며, STACK UP의 이용약관을 충분히 숙지하였고 이에 동의합니다.
+2. 본인은 서비스 이용 시 관련 법령을 준수하며, 타인의 권리를 침해하지 않을 것을 약속합니다.
+        </textarea>
+            <div class="agree-checkbox">
+                <input type="checkbox" id="termsCheck">
+                <label for="termsCheck">이용약관에 동의합니다.</label>
+            </div>
+        </div>
+
+        <!-- 개인정보 수집 및 이용 동의 -->
+        <div class="terms-box">
+            <h5>[개인정보 수집 및 이용 동의] (필수)</h5>
+            <textarea class="input-box" rows="8" readonly>
+서비스 제공을 위해 아래와 같은 개인정보를 수집·이용합니다.
+
+1. 수집 항목: 이름, 아이디, 비밀번호, 생년월일, 성별, 연락처, 이메일, 주소
+2. 수집 목적: 회원 가입, 본인 확인, 서비스 제공 및 상담
+3. 보유 기간: 회원 탈퇴 시까지 (단, 관계 법령에 따라 일정 기간 보관 가능)
+
+※ 귀하는 개인정보 수집 및 이용에 대한 동의를 거부할 권리가 있으나, 거부 시 회원가입이 제한될 수 있습니다.
+        </textarea>
+            <div class="agree-checkbox">
+                <input type="checkbox" id="privacyCheck">
+                <label for="privacyCheck">개인정보 수집 및 이용에 동의합니다.</label>
+            </div>
+        </div>
+
+        <div class="step-nav">
+            <button class="back-button" onclick="prevStep(1)">이전</button>
+            <button class="next-button" onclick="nextStep(3)" id="nextBtn" disabled>다음</button>
+        </div>
+    </div>
+
+
+    <!-- 3단계: 회원가입 정보 입력 -->
+    <div id="step3" class="step">
+        <!-- 이 부분은 비워두고 JS에서 생성 -->
+        <div id="formContainer" class="user-form"></div>
+
+        <div class="step-nav mt-4">
+            <button class="back-button" onclick="prevStep(2)">이전</button>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+    let selectedUserType = "";
+
+    function selectUserType(type) {
+        selectedUserType = type;
+        nextStep(2); // 약관 페이지로 이동만!
+    }
+
+    function nextStep(stepNumber) {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById('step' + stepNumber).classList.add('active');
+
+        const stepIndicators = document.querySelectorAll('.step-indicator .step-circle');
+        stepIndicators.forEach((circle, index) => {
+            circle.classList.toggle('active', index < stepNumber);
+        });
+
+        const lines = document.querySelectorAll('.step-line');
+        lines.forEach((line, i) => {
+            line.classList.toggle('active', i < stepNumber - 1);
+            line.classList.toggle('inactive', i >= stepNumber - 1);
+        });
+
+        if (stepNumber === 3) {
+            const container = document.getElementById("formContainer");
+            container.innerHTML = ''; // 기존 내용 제거
+
+            const iframe = document.createElement('iframe');
+            iframe.width = "100%";
+            iframe.style.border = "none";
+            iframe.style.height = selectedUserType === "personal" ? "1000px" : "1000px";
+            iframe.src = selectedUserType === "personal" ? "/signup" : "/cosignup";
+
+            container.appendChild(iframe);
+        }
+    }
+
+
+    function prevStep(stepNumber) {
+        nextStep(stepNumber);
+    }
+
+    // ✅ 약관 동의 체크 (둘 다 체크되었을 때만 다음 버튼 활성화)
+    document.addEventListener("DOMContentLoaded", function () {
+        const termsCheck = document.getElementById("termsCheck");
+        const privacyCheck = document.getElementById("privacyCheck");
+        const nextBtn = document.getElementById("nextBtn");
+
+        function updateNextButtonState() {
+            nextBtn.disabled = !(termsCheck.checked && privacyCheck.checked);
+        }
+
+        termsCheck.addEventListener("change", updateNextButtonState);
+        privacyCheck.addEventListener("change", updateNextButtonState);
+    });
+
+</script>
+
+
+</body>
+</html>

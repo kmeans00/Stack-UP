@@ -1,0 +1,356 @@
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+    margin: 0;
+    padding: 40px;
+}
+.hire-content-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: #333;
+}
+
+.hire-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #ccc;
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+}
+
+.hire-header-left {
+    flex: 1;
+}
+
+.company-name {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #003366;
+}
+
+.hire-title {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0;
+    color: #222;
+}
+
+.hire-header-right {
+    flex-shrink: 0;
+}
+
+.nav_hire {
+    color: #ffc107 !important;
+    font-weight: bold;
+}
+
+.apply-btn-large {
+    margin-top: 10px;
+    background-color: #55C1D9;
+    color: white;
+    font-size: 1.3rem;
+    padding: 16px 32px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transition: background-color 0.2s ease;
+}
+
+.apply-btn-large:hover {
+    background-color: #2d8ea6;
+}
+
+.apply-btn-large.done {
+    background-color: #ccc;
+    cursor: default;
+}
+
+.info-section-split {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 30px;
+    margin-bottom: 40px;
+}
+
+.info-col {
+    width: 48%;
+}
+
+.info-title-main {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 14px;
+    color: #003366;
+}
+
+.info-row {
+    display: flex;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    color: #444;
+}
+
+.info-label {
+    width: 100px;
+    color: #999;
+    font-weight: 500;
+}
+
+.info-value {
+    color: #222;
+}
+
+.hire-content-body {
+    margin-top: 50px;
+}
+
+.hire-image img {
+    width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+}
+
+.hire-description {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: #333;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+}
+
+.hire-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 50px;
+}
+
+.left-actions {
+    flex: 1;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.right-actions {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.applicant-btn {
+    background-color: #55C1D9;
+    border: 2px solid #2d8ea6;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-right: 10px;
+    transition: background-color 0.2s;
+}
+
+.applicant-btn:hover {
+    background-color: #2d8ea6;
+}
+
+.back-btn {
+    background-color: #e0e0e0;
+    color: #333;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 2px solid #bbb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.back-btn:hover {
+    background-color: #ccc;
+    color: #222;
+    border-color: #999;
+}
+
+.edit-btn,
+.delete-btn {
+    margin-top: 30px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid;
+    margin-right: 10px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.edit-btn {
+    background-color: #e0f5ff;
+    color: #003366;
+    border-color: #003366;
+}
+
+.edit-btn:hover {
+    background-color: #c2e3f5;
+}
+
+.delete-btn {
+    background-color: #f0f0f0;
+    color: #555;
+    border-color: #555;
+}
+
+.delete-btn:hover {
+    background-color: #e0e0e0;
+    color: #222;
+    border-color: #999;
+}
+
+/* 모달 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 5% auto;
+    padding: 30px 40px;
+    width: 60%;
+    max-height: 80vh;
+    border: 3px solid #003366;
+    border-radius: 12px;
+    overflow-y: auto;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    font-family: 'Noto Sans KR', sans-serif;
+    color: #003366;
+}
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    font-size: 40px;
+    font-weight: bold;
+    color: #555;
+    background-color: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-close:hover {
+    color: #d9534f; /* 부트스트랩 스타일 레드 */
+    transform: scale(1.2);
+}
+
+
+.modal-title {
+    font-size: 1.6rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #2a5d84;
+}
+
+.applicant-table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    margin-top: 20px;
+    border-top: 2px solid #ccc;
+}
+
+.applicant-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+}
+
+.applicant-table th, .applicant-table td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+}
+
+.applicant-table th {
+    background-color: #e0f5ff;
+    font-weight: bold;
+    color: #003366;
+}
+
+.applicant-table td {
+    background-color: #f9fbfc;
+    color: #003366;
+}
+
+.applicant-table tbody tr:hover td {
+    background-color: #d6e9f9;
+    cursor: pointer;
+}
+
+.applicant-table img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #003366;
+}
+/* 삭제 모달 배경 */
+.delete-modal-overlay {
+    display: none;
+    position: fixed;
+    z-index: 1050;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+/* 삭제 모달 박스 */
+.delete-modal-box {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 400px;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 30px 25px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: fadeIn 0.3s ease;
+    text-align: center;
+}
+
+/* 닫기 버튼 */
+.delete-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.delete-modal-close:hover {
+    color: #333;
+}

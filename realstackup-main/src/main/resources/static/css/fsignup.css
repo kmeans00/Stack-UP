@@ -1,0 +1,207 @@
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #2a5d84;
+    color: #2b2b2b;
+}
+
+.container {
+    width: 50%;
+    margin: 80px auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.8);
+}
+
+/* 단계별 진행 표시 */
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.step-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #2a5d84;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    color: #2a5d84;
+    font-weight: bold;
+    margin: 0 10px;
+}
+
+.step-circle.active {
+    background-color: #2a5d84;
+    color: #fff;
+}
+
+.step-indicator .step-line {
+    width: 50px;
+    height: 2px;
+    background-color: #2a5d84;
+    margin-top: 14px;
+    opacity: 0.7;
+}
+
+.step-indicator .step-line.inactive {
+    background-color: #ccc;
+}
+
+/* 단계별 콘텐츠 */
+.step {
+    display: none;
+}
+
+.step.active {
+    display: block;
+}
+
+.step h1 {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.step p {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+/* 공통 입력 박스 */
+.input-box {
+    width: 95%;
+    padding: 12px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fafafa;
+}
+
+.input-box:focus {
+    border-color: #2a5d84;
+    background-color: #ffffff;
+    outline: none;
+}
+
+/* 버튼 스타일 */
+.step button {
+    background-color: #2a5d84;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.2s ease;
+}
+
+.step button:hover {
+    background-color: #1e4564;
+}
+
+.step button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.step .back-button {
+    background-color: #dddddd;
+    color: #333;
+}
+
+.step .next-button {
+    background-color: #2a5d84;
+    color: white;
+}
+
+/* 체크박스 */
+.step .agree-checkbox {
+    margin-top: 15px;
+}
+
+.step .agree-checkbox input {
+    margin-right: 10px;
+}
+
+/* 버튼 정렬 */
+.step .step-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+/* 회원 구분 카드 */
+.member-select-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.member-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    flex: 1;
+    padding: 25px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #f9f9f9;
+    height: 50vh;
+}
+
+.member-card:hover {
+    border-color: #2a5d84;
+    background-color: #f3f7fc;
+}
+
+.member-icon {
+    font-size: 48px;
+    color: #888; /* 회색 아이콘 */
+    margin-bottom: 15px;
+    transition: color 0.2s ease;
+}
+
+.member-card:hover .member-icon {
+    color: #2a5d84;
+}
+
+.member-type {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.member-desc {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.6;
+    margin: 50px 0;
+}
+
+.member-join-btn {
+    background-color: #2a5d84;
+    color: white;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.member-join-btn:hover {
+    background-color: #1e4564;
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>IT 뉴스 크롤링</title>
+    <link rel="stylesheet" href="css/ITnews.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body style="padding-top: 150px;">
+<div th:include="header :: header"></div>
+<div id="news-wrapper">
+    <h2 class="news-subject">IT 뉴스</h2>
+    <div class="news-total">
+        <div id="news-container">
+            로딩 중...
+        </div>
+    </div>
+</div>
+
+<script>
+    fetch('http://localhost:8080/newsCrawl')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('news-container');
+            container.innerHTML = '';
+
+            data.forEach(news => {
+                const cardLink = document.createElement('a');
+                cardLink.href = news.newsLink;
+                cardLink.target = '_blank';
+                cardLink.style.textDecoration = 'none';
+                cardLink.style.color = 'inherit';
+
+                const card = document.createElement('div');
+                card.className = 'news-card';
+
+                let description = news.newsDescription.trim();
+
+                card.innerHTML = `
+                    <img class="news-img" src="${news.newsImg}" alt="뉴스 이미지">
+                    <div class="news-content">
+                        <div class="news-title">${news.newsTitle}</div>
+                        <div class="news-desc">${description}</div>
+                        <div class="news-company">${news.newsCompany}</div>
+                    </div>
+                `;
+
+                cardLink.appendChild(card);
+                container.appendChild(cardLink);
+            });
+        })
+        .catch(error => {
+            document.getElementById('news-container').innerText = '뉴스를 불러오는 중 오류가 발생했습니다.';
+            console.error('Error:', error);
+        });
+</script>
+
+</body>
+</html>

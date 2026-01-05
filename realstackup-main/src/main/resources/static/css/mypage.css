@@ -1,0 +1,89 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.mypage-container {
+    max-width: 600px;
+    margin: 150px auto;
+    background-color: #ffffff;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+    border: none;
+}
+
+.mypage-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.mypage-header h2 {
+    font-weight: bold;
+}
+
+.mypage-info label {
+    font-weight: 600;
+}
+
+.mypage-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+}
+
+.mypage_btn{
+    width: 120px;
+    height: 35px;
+}
+
+.btn-modify {
+    background-color: #55C1D9;
+    color: white;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+
+.btn-delete {
+    background-color: #F48C8C;
+    color: white;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}
+
+.form-control{
+    margin-top: 5px;
+}
+
+.my-ch{
+    margin-top: 5px;
+    font-size: 14px;
+    color: black;
+    margin-bottom: 0px;
+}
+
+.my-ch:hover{
+    font-size: 15px;
+    color: blue;
+    border-bottom: solid 1px blue;
+}
+
+.nav_home {
+    color: #ffc107 !important;      /* 강조 색상 (노랑) */
+    font-weight: bold;
+}
+.nav_home {
+    color: #ffc107 !important;      /* 강조 색상 (노랑) */
+    font-weight: bold;
+}

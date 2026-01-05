@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>프로젝트</title>
+    <link rel="stylesheet" href="/css/project.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+<div th:replace="~{header :: header}"></div>
+
+<div class="project-container">
+    <h1 class="project-title">프로젝트</h1>
+
+    <!-- 검색바 -->
+    <div class="project-up">
+        <div class="project-search-bar">
+            <input type="text" id="projectSearchInput" class="project-search-input" placeholder="프로젝트 검색">
+            <span id="clearInputBtn" class="clear-input-btn" style="display: none;">X</span>
+            <div class="project-search-divider"></div>
+            <button class="project-search-btn">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- 등록 버튼 -->
+    <div class="project-register-wrapper" style="margin-top: 15px">
+        <button class="project-register-btn" onclick="window.location.href='/projectRegister'">프로젝트 등록</button>
+    </div>
+
+    <!-- 탭 메뉴 -->
+    <div class="project-tabs">
+        <div id="allTab" class="project-tab active" onclick="showProjectTab('all')">전체 프로젝트</div>
+        <div id="myTab" class="project-tab" onclick="showProjectTab('my')">내가 등록한 프로젝트</div>
+        <div id="appliedTab" class="project-tab" onclick="showProjectTab('applied')">내가 지원한 프로젝트</div>
+
+    </div>
+
+    <!-- 전체 프로젝트 -->
+    <div id="allContent" class="project-tab-content active">
+        <div th:each="project : ${projects}" class="project-box"
+             th:onclick="|location.href='/projectContent?pjNum=${project.pjNum}'|">
+            <div class="project-box-title" th:text="${project.pjTitle}">프로젝트 제목</div>
+            <div class="project-date">
+                <span th:text="${project.pjStartDt}"></span> ~ <span th:text="${project.pjEndDt}"></span><br>
+                프로젝트 기간: 약 <span th:text="${project.pjDay + '일'}">30일</span>
+            </div>
+            <div class="project-keywords">
+                <span th:each="keyword : ${#strings.arraySplit(project.pjKeyword, ',')}"
+                      class="project-keyword" th:text="${keyword}">#키워드</span>
+            </div>
+            <div class="project-recruit" th:text="${project.pjPn + '명 모집중'}">2명 모집중</div>
+        </div>
+    </div>
+
+    <!-- 내가 등록한 프로젝트 -->
+    <div id="myContent" class="project-tab-content">
+        <div th:each="project : ${myProjects}" class="project-box"
+             th:onclick="|location.href='/projectContent?pjNum=${project.pjNum}'|">
+            <div class="project-box-title" th:text="${project.pjTitle}">내 프로젝트</div>
+            <div class="project-date">
+                <span th:text="${project.pjStartDt}"></span> ~ <span th:text="${project.pjEndDt}"></span><br>
+                약 <span th:text="${project.pjDay + '일'}">30일</span>
+            </div>
+            <div class="project-keywords">
+                <span th:each="keyword : ${#strings.arraySplit(project.pjKeyword, ',')}"
+                      class="project-keyword" th:text="${keyword}">#키워드</span>
+            </div>
+            <div class="project-recruit" th:text="${project.pjPn + '명 모집중'}">2명 모집중</div>
+        </div>
+    </div>
+
+    <!-- 내가 지원한 프로젝트 -->
+    <div id="appliedContent" class="project-tab-content">
+        <div th:each="project : ${appliedProjects}" class="project-box"
+             th:onclick="|location.href='/projectContent?pjNum=${project.pjNum}'|">
+            <div class="project-box-title" th:text="${project.pjTitle}">지원한 프로젝트</div>
+            <div class="project-date">
+                <span th:text="${project.pjStartDt}"></span> ~ <span th:text="${project.pjEndDt}"></span><br>
+                약 <span th:text="${project.pjDay + '일'}">30일</span>
+            </div>
+            <div class="project-keywords">
+                <span th:each="keyword : ${#strings.arraySplit(project.pjKeyword, ',')}"
+                      class="project-keyword" th:text="${keyword}">#키워드</span>
+            </div>
+            <div class="project-recruit" th:text="${project.pjPn + '명 모집중'}">2명 모집중</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showProjectTab(tabId) {
+        const tabs = document.querySelectorAll('.project-tab');
+        const contents = document.querySelectorAll('.project-tab-content');
+
+        tabs.forEach(tab => tab.classList.remove('active'));
+        contents.forEach(content => content.classList.remove('active'));
+
+        document.getElementById(tabId + 'Tab').classList.add('active');
+        document.getElementById(tabId + 'Content').classList.add('active');
+    }
+
+    const input = document.getElementById("projectSearchInput");
+    const clearBtn = document.getElementById("clearInputBtn");
+    const searchBtn = document.querySelector(".project-search-btn");
+    const projectCards = document.querySelectorAll(".project-box");
+
+    input.addEventListener("input", () => {
+        clearBtn.style.display = input.value ? "inline" : "none";
+    });
+
+    clearBtn.addEventListener("click", () => {
+        input.value = "";
+        clearBtn.style.display = "none";
+        projectCards.forEach(card => card.style.display = "block");
+    });
+
+    function searchProjects() {
+        const keyword = input.value.trim().toLowerCase();
+        projectCards.forEach(card => {
+            const title = card.querySelector(".project-box-title").textContent.toLowerCase();
+            const keywords = card.querySelector(".project-keywords").textContent.toLowerCase();
+            card.style.display = (title.includes(keyword) || keywords.includes(keyword)) ? "block" : "none";
+        });
+    }
+
+    searchBtn.addEventListener("click", searchProjects);
+    input.addEventListener("keyup", (event) => {
+        if (event.key === "Enter") searchProjects();
+    });
+</script>
+</body>
+</html>

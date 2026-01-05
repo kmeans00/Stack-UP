@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>STACK UP 회원가입</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/signup.css}">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <!-- Daum 우편번호 서비스 JS (팝업 방식) -->
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body>
+
+<div class="container signup-container mt-5">
+  <div class="text-center mb-4">
+    <img th:src="@{/images/STACKUPLOGO.svg}" alt="STACK UP 로고" style="width: 300px; margin-bottom: 10px;">
+    <p class="lead">기업 회원가입</p>
+  </div>
+
+  <!-- 아이디 중복확인 전용 GET form -->
+  <form action="/cosignup/idCheck" method="get" novalidate>
+    <!-- 아이디 중복확인 처리와 무관하게 다른 필드의 값도 유지하려면 -->
+    <input type="hidden" name="pNm" th:value="${formData?.pNm}">
+    <input type="hidden" name="startDt" th:value="${formData?.startDt}">
+    <input type="hidden" name="bAdr" th:value="${formData?.bAdr}">
+    <input type="hidden" name="postcode" th:value="${formData?.postcode}">
+    <input type="hidden" name="address" th:value="${formData?.address}">
+    <input type="hidden" name="detailAddress" th:value="${formData?.detailAddress}">
+    <input type="hidden" name="extraAddress" th:value="${formData?.extraAddress}">
+    <input type="hidden" name="coPwd" th:value="${formData?.coPwd}">
+    <input type="hidden" name="coRepwd" th:value="${formData?.coRepwd}">
+    <input type="hidden" name="coEmail" th:value="${formData?.coEmail}">
+    <input type="hidden" name="bTel" th:value="${formData?.bTel}">
+    <input type="hidden" name="fax" th:value="${formData?.fax}">
+    <input type="hidden" name="coSize" th:value="${formData?.coSize}">
+    <input type="hidden" name="bNo" th:value="${formData?.bNo}">
+    <input type="hidden" name="bNm" th:value="${formData?.bNm}">
+    <input type="hidden" name="bstt" th:value="${formData?.bstt}">
+    <input type="hidden" name="taxtype" th:value="${formData?.taxtype}">
+    <input type="hidden" name="enddt" th:value="${formData?.enddt}">
+    <input type="hidden" name="cno" th:value="${formData?.cno}">
+
+    <!-- 아이디 -->
+    <div class="row mb-3">
+      <div class="col">
+        <label for="coId" class="form-label">아이디</label>
+        <input type="text" id="coId" name="coId"
+               th:value="${formData?.coId}"
+               placeholder="아이디 입력"
+               th:class="${'form-control' + (errorField == 'coId' ? ' is-invalid' : (success != null and formData?.coId != null and formData.coId != '' ? ' is-valid' : ''))}"
+               th:readonly="${session.validatedcoId != null and session.validatedcoId == formData?.coId}"
+               required>
+        <div class="invalid-feedback"
+             th:if="${errorField} == 'coId'"
+             th:text="${error}">
+        </div>
+        <div class="valid-feedback"
+             th:if="${success != null}"
+             th:text="${success}">
+        </div>
+      </div>
+
+      <!-- 아이디 중복확인 버튼-->
+      <div class="col">
+        <input type="submit" class="btn check-btn" value="중복확인" style="margin-top: 32px">
+      </div>
+    </div>
+  </form>
+
+  <!-- 회원가입 전송용 POST form -->
+  <!-- 폼 제출 시 주소 입력값들을 결합 -->
+  <form action="/cosignup" method="post" class="needs-validation" novalidate onsubmit="stripBNoHyphens(); return validateAndSubmit()">
+    <!-- 아이디 값 보내기 -->
+    <input type="hidden" name="coId"
+           th:value="${formData?.coId}"/>
+
+    <!-- 비밀번호 -->
+    <div class="row mb-3">
+      <div class="col">
+        <label for="coPwd" class="form-label">비밀번호</label>
+        <input type="password" class="form-control" id="coPwd" name="coPwd"
+               th:class="'form-control ' + (${errorField} == 'coPwd' ? 'is-invalid' : '')"
+               th:value="${formData?.coPwd}" placeholder="비밀번호 입력" required>
+        <div class="invalid-feedback"
+             th:if="${errorField} == 'coPwd'"
+             th:text="${error}">
+        </div>
+        <div class="invalid-feedback"
+             th:if="${errorField} == 'coRepwd'"
+             th:text="${error}">
+        </div>
+      </div>
+
+      <!-- 비밀번호 확인 -->
+      <div class="col">
+        <label for="coRepwd" class="form-label">비밀번호 확인</label>
+        <input type="password" class="form-control" id="coRepwd" name="coRepwd"
+               th:value="${formData?.coRepwd}" placeholder="비밀번호 재입력" required>
+      </div>
+    </div>
+
+    <!-- 사업자등록번호 -->
+    <div class="mb-3">
+      <label for="bNo" class="form-label">사업자등록번호</label>
+      <div class="mb-2 d-flex" style="gap: 10px;">
+        <input type="text" class="form-control" id="bNo" name="bNo"
+               th:class="'form-control ' + (${errorField} == 'bNo' ? 'is-invalid' : '')"
+               th:value="${formData?.bNo}" placeholder="숫자 10자리" maxlength="12" style="flex: 1;">
+        <button type="button" class="btn check-btn" onclick="checkBusiness()">사업자 정보 조회</button>
+      </div>
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'bNo'"
+           th:text="${error}">
+      </div>
+    </div>
+
+    <!-- 자동조회되는 사업자 정보 -->
+    <div class="mb-3">
+      <label for="bNm" class="form-label">상호명</label>
+      <input type="text" id="bNm" name="bNm" class="form-control mb-2" placeholder="상호명"
+             th:value="${formData?.bNm}" readonly>
+
+      <label for="bstt" class="form-label">사업자 상태</label>
+      <input type="text" id="bstt" name="bstt" class="form-control mb-2" placeholder="사업자 상태"
+             th:value="${formData?.bstt}" readonly>
+
+      <label for="taxtype" class="form-label">과세 유형</label>
+      <input type="text" id="taxtype" name="taxtype" class="form-control mb-2" placeholder="과세 유형"
+             th:value="${formData?.taxtype}" readonly>
+
+      <label for="enddt" class="form-label">폐업일</label>
+      <input type="text" id="enddt" name="enddt" class="form-control mb-2" placeholder="폐업일"
+             th:value="${formData?.enddt}" readonly>
+
+      <label for="cno" class="form-label">법인등록번호</label>
+      <input type="text" id="cno" name="cno" class="form-control mb-3" placeholder="법인등록번호"
+             th:value="${formData?.cno}" readonly>
+    </div>
+
+    <!-- 나머지 회원가입 입력란 -->
+    <!-- 대표자명 -->
+    <div class="mb-3">
+      <label for="pNm" class="form-label">대표자명</label>
+      <input type="text" name="pNm" id="pNm"
+             th:class="'form-control ' + (${errorField} == 'pNm' ? 'is-invalid' : '')"
+             th:value="${formData?.pNm}" placeholder="대표자명">
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'pNm'"
+           th:text="${error}">
+      </div>
+    </div>
+
+    <!-- 개업일자 -->
+    <div class="mb-3">
+      <label for="startDt" class="form-label">개업일자</label>
+      <input type="text" name="startDt" id="startDt"
+             th:class="'form-control ' + (${errorField} == 'startDt' ? 'is-invalid' : '')"
+             th:value="${formData?.startDt}" placeholder="YYYY-MM-DD">
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'startDt'"
+           th:text="${error}">
+      </div>
+    </div>
+
+    <!-- 주소 입력 영역 (팝업 방식) -->
+    <div class="mb-3">
+      <label class="form-label">주소</label>
+
+      <!-- 우편번호, 주소, 상세주소, 참고항목 개별 입력 -->
+      <div class="mb-2 d-flex" style="gap: 10px;">
+        <input type="text" id="sample3_postcode" name="postcode" placeholder="우편번호"
+               th:value="${formData?.postcode}"
+               th:class="'form-control ' + (${errorField} == 'bAdr' ? 'is-invalid' : '')"
+               readonly style="flex: 1;">
+
+        <!-- 팝업 호출: 기본 검색 쿼리로 sample3_address의 값(도로명)을 사용 -->
+        <input type="button" class="btn check-btn" onclick="sample3_execDaumPostcode()" value="우편번호 찾기">
+      </div>
+      <input type="text" id="sample3_address" name="address" placeholder="도로명 주소"
+             th:value="${formData?.address}"
+             th:class="'form-control ' + (${errorField} == 'bAdr' ? 'is-invalid' : '')"
+             style="margin-bottom: 13px" readonly class="form-control mb-2">
+      <input type="text" id="sample3_extraAddress" name="extraAddress" placeholder="참고항목"
+             th:value="${formData?.extraAddress}"
+             th:class="'form-control ' + (${errorField} == 'bAdr' ? 'is-invalid' : '')"
+             style="margin-bottom: 13px" readonly class="form-control mb-2">
+      <input type="text" id="sample3_detailAddress" name="detailAddress" placeholder="상세주소"
+             th:value="${formData?.detailAddress}"
+             th:class="'form-control ' + (${errorField} == 'bAdr' ? 'is-invalid' : '')"
+             class="form-control mb-2">
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'bAdr'"
+           th:text="${error}">
+      </div>
+
+      <!-- 결합된 주소를 담을 hidden 필드 (서버로 전송할 bAdr) -->
+      <input type="hidden" name="bAdr" id="bAdr">
+    </div>
+
+    <!-- 나머지 회원가입 입력란 -->
+    <!-- 이메일 -->
+    <div class="mb-3">
+      <label for="coEmail" class="form-label">회사 이메일</label>
+      <input type="email" name="coEmail" id="coEmail"
+             th:class="'form-control ' + (${errorField} == 'coEmail' ? 'is-invalid' : '')"
+             th:value="${formData?.coEmail}" placeholder="example@email.com">
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'coEmail'"
+           th:text="${error}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="bTel" class="form-label">회사 전화번호</label>
+      <input type="text" name="bTel" id="bTel"
+             inputmode="numeric"
+             th:class="'form-control ' + (${errorField} == 'bTel' ? 'is-invalid' : '')"
+             th:value="${formData?.bTel}" placeholder="전화번호">
+
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'bTel'"
+           th:text="${error}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="fax" class="form-label">회사 팩스번호</label>
+      <input type="text" name="fax" id="fax"
+             inputmode="numeric"
+             th:class="'form-control ' + (${errorField} == 'fax' ? 'is-invalid' : '')"
+             th:value="${formData?.fax}" placeholder="팩스번호">
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'fax'"
+           th:text="${error}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="coSize" class="form-label">기업규모</label>
+      <select name="coSize" id="coSize"
+              th:class="'form-select ' + (${errorField} == 'coSize' ? 'is-invalid' : '')">
+        <option value="">선택하세요</option>
+        <option value="대기업" th:selected="${formData?.coSize == '대기업'}">대기업</option>
+        <option value="중견기업" th:selected="${formData?.coSize == '중견기업'}">중견기업</option>
+        <option value="중소기업" th:selected="${formData?.coSize == '중소기업'}">중소기업</option>
+      </select>
+      <div class="invalid-feedback"
+           th:if="${errorField} == 'coSize'"
+           th:text="${error}">
+      </div>
+    </div>
+
+    <!-- 가입 버튼 -->
+    <div class="d-grid">
+      <button type="submit" class="btn signup-btn">회원가입</button>
+    </div>
+
+  </form>
+</div>
+
+<!-- 사업자 정보 조회 스크립트 (기존 코드 유지) -->
+<script>
+  function checkBusiness() {
+    const bNo = $('#bNo').val().replace(/[^0-9]/g, '');
+    if (bNo.length !== 10) {
+      alert('사업자등록번호는 숫자 10자리여야 합니다.');
+      return;
+    }
+    const url = `https://bizno.net/api/fapi?key=c2VvbnUyMDAwQGdtYWlsLmNvbSAg&gb=1&q=${bNo}&type=json&status=Y`;
+    $.getJSON(url, function(data) {
+      if (data.resultCode === 0 && data.items && data.items.length > 0) {
+        const item = data.items[0];
+        $('#bNm').val(item.company || '').prop('readonly', !!item.company);
+        $('#bstt').val(item.bstt || '').prop('readonly', !!item.bstt);
+        $('#taxtype').val(item.taxtype || '').prop('readonly', !!item.taxtype);
+        $('#enddt').val(item.EndDt || '없음').prop('readonly', true);
+        $('#cno').val(item.cno || '없음').prop('readonly', true);
+        alert('사업자 정보가 성공적으로 조회되었습니다.');
+      } else {
+        alert('사업자 정보를 찾을 수 없습니다.');
+        $('#bNm, #bstt, #taxtype, #enddt, #cno').val('').prop('readonly', false);
+      }
+    }).fail(function() {
+      alert('API 요청에 실패했습니다.');
+      $('#bNm, #bstt, #taxtype, #enddt, #cno').val('').prop('readonly', false);
+    });
+  }
+</script>
+
+<!-- Daum 우편번호 팝업 방식 스크립트 (도로명 기준 검색 적용) -->
+<script>
+  function sample3_execDaumPostcode() {
+    // sample3_address 필드의 값을 기본 검색 쿼리(q)로 사용 (도로명 기준)
+    var defaultQuery = document.getElementById("sample3_address").value;
+    new daum.Postcode({
+      oncomplete: function(data) {
+        var addr = "";
+        var extraAddr = "";
+        // 사용자가 도로명 주소를 선택한 경우
+        if (data.userSelectedType === "R") {
+          addr = data.roadAddress;
+          if(data.bname !== "" && /[동|로|가]$/g.test(data.bname)){
+            extraAddr += data.bname;
+          }
+          if(data.buildingName !== "" && data.apartment === "Y"){
+            extraAddr += (extraAddr !== "" ? ", " + data.buildingName : data.buildingName);
+          }
+          if(extraAddr !== ""){
+            extraAddr = " (" + extraAddr + ")";
+          }
+        } else {
+          addr = data.jibunAddress;
+        }
+        document.getElementById("sample3_postcode").value = data.zonecode;
+        document.getElementById("sample3_address").value = addr;
+        document.getElementById("sample3_extraAddress").value = extraAddr;
+      }
+    }).open({ q: defaultQuery });
+  }
+
+  // 폼 전송 전, 각 주소 입력값들을 결합하여 hidden 필드 bAdr에 저장
+  function combineAddress() {
+    var postcode = document.getElementById("sample3_postcode").value;
+    var address = document.getElementById("sample3_address").value;
+    var detailAddress = document.getElementById("sample3_detailAddress").value;
+    var extraAddress = document.getElementById("sample3_extraAddress").value;
+    var fullAddress = postcode + " " + address + " " + detailAddress + " " + extraAddress;
+    document.getElementById("bAdr").value = fullAddress.trim();
+  }
+</script>
+
+<script>
+  function validateAndSubmit() {
+    const bNo = document.getElementById("bNo").value.trim();
+    const bNm = document.getElementById("bNm").value.trim();
+
+    if (bNo === "") {
+      alert("사업자등록번호를 입력해주세요.");
+      return false;
+    }
+    combineAddress(); // 주소 결합 함수 호출
+    return true; // 폼 전송
+  }
+</script>
+
+<script>
+  function autoHyphenPhone(target) {
+    let value = target.value.replace(/[^0-9]/g, ''); // 숫자만
+
+    // 지역번호 2자리 (예: 02)
+    if (value.startsWith("02")) {
+      if (value.length > 10) value = value.slice(0, 10); // 최대 10자리
+
+      if (value.length < 3) {
+        target.value = value;
+      } else if (value.length < 6) {
+        target.value = value.replace(/(\d{2})(\d{1,3})/, "$1-$2");
+      } else {
+        target.value = value.replace(/(\d{2})(\d{3,4})(\d{1,4})/, "$1-$2-$3");
+      }
+
+    } else {
+      if (value.length > 11) value = value.slice(0, 11); // 최대 11자리
+
+      if (value.length < 4) {
+        target.value = value;
+      } else if (value.length < 7) {
+        target.value = value.replace(/(\d{3})(\d{1,3})/, "$1-$2");
+      } else {
+        target.value = value.replace(/(\d{3})(\d{3,4})(\d{1,4})/, "$1-$2-$3");
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const bTel = document.getElementById("bTel");
+    const fax = document.getElementById("fax");
+
+    bTel.addEventListener("input", function () {
+      autoHyphenPhone(this);
+    });
+
+    fax.addEventListener("input", function () {
+      autoHyphenPhone(this);
+    });
+  });
+</script>
+
+<script>
+  function autoHyphenDate(target) {
+    let value = target.value.replace(/[^0-9]/g, ''); // 숫자만 남김
+
+    if (value.length > 8) value = value.slice(0, 8); // 최대 8자리 (YYYYMMDD)
+
+    if (value.length < 5) {
+      target.value = value;
+    } else if (value.length < 7) {
+      target.value = value.replace(/(\d{4})(\d{1,2})/, "$1-$2");
+    } else {
+      target.value = value.replace(/(\d{4})(\d{2})(\d{1,2})/, "$1-$2-$3");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const startDateInput = document.getElementById("startDt");
+
+    startDateInput.addEventListener("input", function () {
+      autoHyphenDate(this);
+    });
+  });
+</script>
+
+<script th:inline="javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    const coNoInput = document.getElementById("bNo");
+    if (coNoInput) {
+      coNoInput.addEventListener("input", function (e) {
+        let value = e.target.value.replace(/[^0-9]/g, "");
+        if (value.length > 10) value = value.slice(0, 10);
+        let formatted = "";
+        if (value.length <= 3) {
+          formatted = value;
+        } else if (value.length <= 5) {
+          formatted = `${value.slice(0, 3)}-${value.slice(3)}`;
+        } else {
+          formatted = `${value.slice(0, 3)}-${value.slice(3, 5)}-${value.slice(5)}`;
+        }
+        e.target.value = formatted;
+      });
+    }
+  });
+
+  function stripBNoHyphens() {
+    const input = document.getElementById("bNo");
+    if (input) {
+      input.value = input.value.replace(/-/g, "");
+    }
+  }
+</script>
+
+
+</body>
+</html>

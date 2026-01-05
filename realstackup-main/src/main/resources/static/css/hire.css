@@ -1,0 +1,288 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #fefefe;
+    color: #333;
+    margin: 0;
+    padding: 150px 50px;
+}
+
+.hire-container {
+    margin: auto;
+    width: 70%;
+}
+
+.hire-main-title {
+    font-weight: 600;
+    font-size: 2.2rem;
+    margin-bottom: 40px;
+    text-align: left;
+    color: #222;
+}
+
+/* 검색바 */
+.hire-search-bar {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    width: 70%;
+    height: 50px;
+    margin: 20px auto 30px;
+    background-color: #fff;
+    border-radius: 30px;
+    padding: 0 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.hire-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 8px;
+    background-color: transparent;
+}
+
+.hire-search-divider {
+    width: 1px;
+    height: 24px;
+    background-color: #ccc;
+    margin: 0 8px;
+}
+
+.hire-search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #555;
+}
+
+.hire-search-btn:hover {
+    color: #55C1D9;
+}
+
+.clear-input-btn {
+    font-size: 16px;
+    color: #aaa;
+    cursor: pointer;
+    margin-left: -20px;
+    margin-right: 10px;
+}
+
+.clear-input-btn:hover {
+    color: #666;
+}
+
+.hire-register-btn {
+    display: block;
+    margin-left: auto;
+    margin-bottom: 30px;
+    background-color: #55C1D9;
+    border: none;
+    padding: 14px 32px; /* 크기 확대 */
+    font-size: 16px;     /* 글씨 크기 확대 */
+    font-weight: 600;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.hire-register-btn:hover {
+    background-color: #2d8ea6;
+    transform: translateY(-2px);
+}
+
+.hire-register-btn:active {
+    background-color: #23718a;
+    transform: translateY(0);
+}
+
+
+.hire-tabs {
+    display: flex;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #ddd;
+}
+
+.hire-tab {
+    padding: 14px 28px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    color: #555;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    border-radius: 4px 4px 0 0;
+}
+
+.hire-tab:hover {
+    color: #2d8ea6;
+    background-color: #f8f8f8;
+}
+
+.hire-tab.active {
+    color: #55C1D9;
+    border-bottom: 2px solid #55C1D9;
+    background-color: #ffffff;
+}
+
+
+/* 카드 */
+.hire-card {
+    display: flex;
+    justify-content: space-between;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.hire-card:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* 왼쪽 영역 */
+.hire-left {
+    width: 180px;
+    flex-shrink: 0;
+}
+
+.hire-company {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 6px;
+}
+
+.hire-sub {
+    font-size: 13px;
+    color: #999;
+}
+
+/* 가운데 영역 */
+.hire-center {
+    flex: 1;
+    padding: 0 30px;
+}
+
+.hire-title {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: #2b2b2b;
+}
+
+.hire-tags {
+    font-size: 14px;
+    color: #444;
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hire-tag {
+    background-color: #f3f7fc;
+    border: 1px solid #a0cde8;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #2a5d84;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.hire-tag:hover {
+    background-color: #e0effa;
+    cursor: default;
+}
+
+/* 메타정보 */
+.hire-meta-line {
+    font-size: 13px;
+    color: #666;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.hire-meta-line span {
+    margin-right: 10px;
+    white-space: nowrap;
+}
+
+.pipe-divider {
+    margin: 0 8px;
+    color: #ccc;
+}
+
+/* 우측 영역 */
+.hire-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 140px;
+}
+
+.hire-apply-btn {
+    background-color: #55C1D9;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 20px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.hire-apply-btn:hover {
+    background-color: #2d8ea6;
+}
+
+.hire-end-btn {
+    background-color: #eee;
+    color: #888;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: not-allowed;
+    opacity: 0.8;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.hire-end-btn:hover {
+    background-color: #ddd;
+    color: #666;
+}
+
+.hire-deadline {
+    font-size: 13px;
+    font-weight: 500;
+    color: #888;
+}
+
+.nav_hire {
+    color: #ffc107 !important;
+    font-weight: bold;
+}

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>STACK UP - 사람</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/people.css}">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+
+<!-- 헤더 -->
+<div th:replace="header :: header"></div>
+
+<main>
+  <div id="bookmarkAlert" class="alert alert-success alert-dismissible fade show" role="alert" style="display: none; position: fixed; bottom: 0px; right: 10px; z-index: 9999;">
+    북마크에 추가되었습니다!
+    <button type="button" class="btn-close" onclick="hideBookmarkAlert()"></button>
+  </div>
+
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    const originalTotalPages = /*[[${totalPages}]]*/ 1; // 서버에서 최초 페이지 로딩 시 페이지 수 저장
+    const originalCurrentPage = /*[[${currentPage}]]*/ 1;
+    const pageSize = 15; // 페이지당 카드 수
+    /*]]>*/
+
+    function updatePagination(totalItems, pageSize) {
+      const totalPages = Math.ceil(totalItems / pageSize);
+      const pagination = document.querySelector(".pagination");
+
+      // 기존 페이지네이션 비우기
+      pagination.innerHTML = "";
+
+      for (let i = 1; i <= totalPages; i++) {
+        const li = document.createElement("li");
+        li.className = "page-item";
+
+        const a = document.createElement("a");
+        a.className = "page-link";
+        a.href = "#";
+        a.textContent = i;
+
+        pagination.appendChild(li);
+        li.appendChild(a);
+      }
+    }
+
+    function resetPagination() {
+      const pagination = document.querySelector(".pagination");
+      pagination.innerHTML = "";
+
+      for (let i = 1; i <= originalTotalPages; i++) {
+        const li = document.createElement("li");
+        li.className = "page-item";
+        if (i === originalCurrentPage) li.classList.add("active");
+
+        const a = document.createElement("a");
+        a.className = "page-link";
+        a.setAttribute("href", `/people?page=${i}`);
+        a.textContent = i;
+
+        pagination.appendChild(li);
+        li.appendChild(a);
+      }
+    }
+
+    // 클릭 시 별의 색 변경
+    function toggleStar(element, userId, userImg, userName) {
+      const icon = element.querySelector('i');
+      const userCnt = element.dataset.usercnt; // `data-usercnt`에서 값을 가져옵니다.
+
+      if (icon.classList.contains('bi-star')) {
+        // 별 추가 → 채운 별로 변경
+        icon.classList.remove('bi-star');
+        icon.classList.add('bi-star-fill');
+        icon.style.color = 'gold';
+
+        // POST 요청 (추가)
+        fetch('/interest/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            itUserId: userId,
+            itType: 1,
+            itImg: userImg,
+            itName: userName,
+            itCnt: userCnt  // `userCnt`를 이곳에 전달
+          })
+        }).then(response => {
+          if (!response.ok) {
+            alert("서버 오류로 즐겨찾기 추가에 실패했습니다.");
+          } else {
+            showBookmarkAlert("⭐ 북마크에 추가되었습니다!");
+          }
+        });
+
+      } else {
+        // 별 제거 → 빈 별로 변경
+        icon.classList.remove('bi-star-fill');
+        icon.classList.add('bi-star');
+        icon.style.color = '';
+
+        // POST 요청 (삭제)
+        fetch('/interest/delete', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            itUserId: userId,
+            itType: 1,
+            itName: userName,
+            itCnt: userCnt
+          })
+        }).then(response => {
+          if (!response.ok) {
+            alert("서버 오류로 북마크 삭제에 실패했습니다.");
+          } else {
+            showBookmarkAlert("❌ 북마크에서 제거되었습니다.");
+          }
+        });
+      }
+    }
+
+    function handleStarClick(element) {
+      const { userid, userimg, username } = element.dataset;
+      // 콘솔 로그로 값 출력
+      console.log("⭐️ 즐겨찾기 추가 요청");
+      console.log("userId:", userid);
+      console.log("userImg:", userimg);
+      console.log("userName:", username);
+
+      toggleStar(element, userid, userimg, username);  // 수정된 부분
+    }
+
+
+    function showBookmarkAlert(message) {
+      const alert = document.getElementById("bookmarkAlert");
+      alert.innerHTML = `${message} <button type="button" class="btn-close" onclick="hideBookmarkAlert()"></button>`;
+      alert.style.display = "block";
+
+      setTimeout(() => {
+        alert.style.display = "none";
+      }, 500);
+    }
+
+
+    function hideBookmarkAlert() {
+      const alert = document.getElementById("bookmarkAlert");
+      alert.style.display = "none";
+    }
+
+
+  </script>
+
+
+  <section class="people-section">
+    <h1>사람</h1>
+
+    <!-- 검색창 -->
+
+      <form method="get" action="/people" class="project-search-bar">
+        <input type="text" id="projectSearchInput" name="search" class="project-search-input" placeholder="사람 이름, 기술명 검색" th:value="${search}">
+        <span id="clearInputBtn" class="clear-input-btn" style="display: none;">X</span>
+        <div class="project-search-divider"></div>
+        <button type="submit" class="project-search-btn">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+
+
+
+    <!-- 유저 카드 렌더링 -->
+    <div class="person-cards">
+      <div class="person-card" th:each="user : ${userList}">
+        <form id="userForm-${user.userId}" th:action="@{/user}" method="post">
+          <!-- 숨겨진 userId -->
+          <input type="hidden" id="hiddenUserId-${user.userId}" name="userId" th:value="${user.userId}">
+
+          <span class="star"
+                th:if="${loginUser != null}"
+                th:attr="data-userid=${loginUser.userId}, data-usercnt=${user.userCnt}, data-userimg=${user.userImg}, data-username=${user.userName}"
+                onclick="handleStarClick(this)">
+            <i th:class="${bookmarkedCntList != null and bookmarkedCntList.contains(user.userCnt)} ? 'bi bi-star-fill start2' : 'bi bi-star start2'"
+               th:style="${bookmarkedCntList != null and bookmarkedCntList.contains(user.userCnt)} ? 'color: gold;' : ''"></i>
+          </span>
+
+
+
+          <div class="person-profile">
+            <img th:src="@{'/' + ${user.userImg}}" alt="프로필 이미지"
+                 onerror="this.onerror=null; this.src='/images/person.jpg';">
+          </div>
+          <p class="name" th:text="${user.userName}">이름</p>
+          <p class="description ellipsis-two-line" th:text="${user.userCmt}">한줄소개</p>
+          <p class="ellipsis-two-line" th:text="${user.userSkill}">기술스택</p>
+
+          <button class="showmethepeople" type="submit">자세히 보기</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 유저 카드 렌더링 아래 추가 -->
+    <div th:if="${#lists.isEmpty(userList)}" class="text-center mt-5">
+      <p>🔍 검색 결과가 없습니다.</p>
+    </div>
+
+    <!-- 페이지네이션 -->
+    <nav th:if="${totalPages > 0}">
+      <ul class="pagination justify-content-center">
+        <th:block
+                th:with="
+        pageBlock=5,
+        startPage=${(currentPage - 1) / pageBlock * pageBlock + 1},
+        tmpEnd=${startPage + pageBlock - 1},
+        endPage=${tmpEnd > totalPages ? totalPages : tmpEnd}">
+
+          <!-- 처음 페이지 (반원 왼쪽) -->
+          <li class="page-item page-end" th:if="${startPage > 1}">
+            <a class="page-link" th:href="@{/people(page=1)}">«</a>
+          </li>
+
+          <!-- 이전 블럭 (타원) -->
+          <li class="page-item page-arrow" th:if="${startPage > 1}">
+            <a class="page-link" th:href="@{/people(page=${startPage - pageBlock})}">‹</a>
+          </li>
+
+          <!-- 숫자 페이지 (동그라미) -->
+          <li class="page-item page-number"
+              th:each="i : ${#numbers.sequence(startPage, endPage)}"
+              th:classappend="${i == currentPage} ? 'active'">
+            <a class="page-link"
+               th:href="@{/people(page=${i})}"
+               th:text="${i}">
+            </a>
+          </li>
+
+          <!-- 다음 블럭 (타원) -->
+          <li class="page-item page-arrow" th:if="${endPage < totalPages}">
+            <a class="page-link" th:href="@{/people(page=${startPage + pageBlock})}">›</a>
+          </li>
+
+          <!-- 마지막 페이지 (반원 오른쪽) -->
+          <li class="page-item page-end right" th:if="${endPage < totalPages}">
+            <a class="page-link" th:href="@{/people(page=${totalPages})}">»</a>
+          </li>
+
+        </th:block>
+      </ul>
+    </nav>
+
+  </section>
+</main>
+
+</body>
+</html>

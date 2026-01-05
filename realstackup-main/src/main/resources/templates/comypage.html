@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>기업 마이페이지</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/mypage.css}">
+</head>
+<body>
+<div th:replace="~{header :: header}"></div>
+
+<div class="mypage-container">
+    <div class="mypage-header">
+        <h2><i class="bi bi-building"></i> 기업 마이페이지</h2>
+    </div>
+
+    <form id="comypageForm" th:action="@{/comypage/save}" method="post">
+        <div class="mypage-info">
+            <div class="mb-3">
+                <label>상호명</label>
+                <input type="text" name="bNm" class="form-control"
+                       th:class="'form-control ' + (${errorField} == 'bNm' ? 'is-invalid' : '')"
+                       th:value="${company.bNm}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'bNm'" th:text="${error}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label>대표자명</label>
+                <input type="text" name="pNm" class="form-control"
+                       th:class="'form-control ' + (${errorField} == 'pNm' ? 'is-invalid' : '')"
+                       th:value="${company.pNm}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'pNm'" th:text="${error}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label>사업자등록번호</label>
+                <input type="text" name="bNo" class="form-control"
+                       th:class="'form-control ' + (${errorField} == 'bNo' ? 'is-invalid' : '')"
+                       th:value="${company.bNo}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'bNo'" th:text="${error}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label>회사 규모</label>
+                <!-- 텍스트 입력 -->
+                <input type="text" class="form-control"
+                       th:class="'form-control ' + (${errorField} == 'coSize' ? 'is-invalid' : '')"
+                       th:value="${company.coSize}" readonly id="coSizeInput">
+
+                <!-- 셀렉트박스 (처음엔 숨김) -->
+                <select name="coSize" id="coSizeSelect" class="form-control d-none">
+                    <option value="중소기업" th:selected="${company.coSize == '중소기업'}">중소기업</option>
+                    <option value="중견기업" th:selected="${company.coSize == '중견기업'}">중견기업</option>
+                    <option value="대기업" th:selected="${company.coSize == '대기업'}">대기업</option>
+                </select>
+
+                <div class="invalid-feedback" th:if="${errorField} == 'coSize'" th:text="${error}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label>전화번호</label>
+                <input type="text" name="bTel" class="form-control" maxlength="11"
+                       th:class="'form-control ' + (${errorField} == 'bTel' ? 'is-invalid' : '')"
+                       th:value="${company.bTel}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'bTel'" th:text="${error}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label>이메일</label>
+                <input type="email" name="coEmail" class="form-control"
+                       th:class="'form-control ' + (${errorField} == 'coEmail' ? 'is-invalid' : '')"
+                       th:value="${company.coEmail}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'coEmail'" th:text="${error}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label>팩스</label>
+                <input type="text" name="fax" class="form-control"
+                       maxlength="11" pattern="\d{9,11}"
+                       th:class="'form-control ' + (${errorField} == 'fax' ? 'is-invalid' : '')"
+                       th:value="${company.fax}" readonly>
+                <div class="invalid-feedback" th:if="${errorField} == 'fax'" th:text="${error}"></div>
+            </div>
+
+        </div>
+
+        <div style="display: flex; justify-content: space-between">
+            <div class="mypage-buttons" id="defaultButtons">
+                <button type="button" class="btn btn-modify" id="editBtn">
+                    <i class="bi bi-pencil-square"></i> 정보 수정
+                </button>
+            </div>
+
+            <div class="mypage-buttons" id="deleteButton">
+                <button type="button" class="btn btn-delete" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
+                    <i class="bi bi-trash3"></i> 탈퇴
+                </button>
+            </div>
+        </div>
+
+        <div class="mypage-buttons d-none" id="editButtons">
+            <button type="submit" class="btn btn-modify">
+                <i class="bi bi-check2-circle"></i> 저장
+            </button>
+            <button type="button" class="btn btn-danger" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> 취소
+            </button>
+        </div>
+    </form>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+        <div class="changePwd">
+            <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#passwordModal" style="text-decoration: none;">비밀번호 변경하기</a>
+        </div>
+    </div>
+</div>
+
+<!-- 비밀번호 변경 모달 -->
+<div class="modal fade" id="passwordModal" style="margin-top: 150px" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form th:action="@{/comypage/password/change}" method="post" id="passwordChangeForm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="passwordModalLabel">비밀번호 변경</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- 현재 비밀번호 -->
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">현재 비밀번호</label>
+                        <input type="password" class="form-control" id="currentPassword" name="currentPassword">
+                        <div class="invalid-feedback" id="currentPasswordError" style="display: none;">
+                            현재 비밀번호를 입력해주세요.
+                        </div>
+                    </div>
+
+                    <!-- 새 비밀번호 -->
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">새 비밀번호</label>
+                        <input type="password" class="form-control" id="newPassword" name="newPassword">
+                        <div class="invalid-feedback" id="newPasswordError" style="display: none;">
+                            새 비밀번호를 입력해주세요.
+                        </div>
+                    </div>
+
+                    <!-- 새 비밀번호 확인 -->
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">새 비밀번호 확인</label>
+                        <input type="password" class="form-control" id="confirmPassword">
+                        <div class="invalid-feedback" id="confirmPasswordError" style="display: none;">
+                            비밀번호 확인을 입력해주세요.
+                        </div>
+                        <div class="invalid-feedback" id="passwordMismatch" style="display: none;">
+                            비밀번호가 일치하지 않습니다.
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="submit" class="btn btn-primary">변경</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ✅ 비밀번호 변경 성공 모달 -->
+<div class="modal fade" id="passwordSuccessModal" tabindex="-1" aria-labelledby="passwordSuccessModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="passwordSuccessModalLabel">비밀번호 변경 완료</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                <p th:text="${passwordSuccess}">비밀번호가 성공적으로 변경되었습니다.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ❌ 비밀번호 변경 실패 모달 -->
+<div class="modal fade" id="passwordErrorModal" tabindex="-1" aria-labelledby="passwordErrorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="passwordErrorModalLabel">비밀번호 변경 실패</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                <p th:text="${passwordError}">현재 비밀번호가 올바르지 않습니다.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">확인</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔥 기업 탈퇴 확인 모달 -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteConfirmModalLabel">기업 탈퇴</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body">
+                정말 탈퇴하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+            </div>
+            <div class="modal-footer justify-content-center">
+                <form th:action="@{/comypage/delete}" method="get">
+                    <button type="submit" class="btn btn-danger">탈퇴</button>
+                </form>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const editBtn = document.getElementById('editBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const deleteBtnWrapper = document.getElementById('deleteButton');
+    const inputFields = document.querySelectorAll('.form-control');
+    const originalValues = {};
+    inputFields.forEach(input => originalValues[input.name] = input.value);
+
+    editBtn.addEventListener('click', () => {
+        inputFields.forEach(input => {
+            if (["bNm", "pNm", "bNo"].includes(input.name)) {
+                input.setAttribute('readonly', true);
+                input.style.backgroundColor = "#adb5bd";
+            } else {
+                input.removeAttribute('readonly');
+                input.style.backgroundColor = "";
+            }
+        });
+
+        document.getElementById("coSizeInput").classList.add("d-none");
+        document.getElementById("coSizeSelect").classList.remove("d-none");
+
+        document.getElementById('defaultButtons').classList.add('d-none');
+        document.getElementById('editButtons').classList.remove('d-none');
+        deleteBtnWrapper.classList.add('d-none');
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        inputFields.forEach(input => {
+            input.setAttribute('readonly', true);
+            input.value = originalValues[input.name];
+            input.style.backgroundColor = "";
+        });
+
+        document.getElementById("coSizeInput").classList.remove("d-none");
+        document.getElementById("coSizeSelect").classList.add("d-none");
+        document.getElementById("coSizeSelect").value = originalValues["coSize"];
+        document.getElementById("coSizeInput").value = originalValues["coSize"];
+
+        document.getElementById('defaultButtons').classList.remove('d-none');
+        document.getElementById('editButtons').classList.add('d-none');
+        deleteBtnWrapper.classList.remove('d-none');
+    });
+
+
+
+    cancelBtn.addEventListener('click', () => {
+        inputFields.forEach(input => {
+            input.setAttribute('readonly', true);
+            input.value = originalValues[input.name];
+        });
+        document.getElementById('defaultButtons').classList.remove('d-none');
+        document.getElementById('editButtons').classList.add('d-none');
+        deleteBtnWrapper.classList.remove('d-none');
+    });
+
+    document.getElementById("passwordChangeForm").addEventListener("submit", function(event) {
+        const currentPassword = document.getElementById("currentPassword");
+        const newPassword = document.getElementById("newPassword");
+        const confirmPassword = document.getElementById("confirmPassword");
+
+        let isValid = true;
+
+        // 에러 초기화
+        const fields = [
+            { input: currentPassword, error: "currentPasswordError" },
+            { input: newPassword, error: "newPasswordError" },
+            { input: confirmPassword, error: "confirmPasswordError" },
+            { input: confirmPassword, error: "passwordMismatch" }
+        ];
+        fields.forEach(f => {
+            f.input.classList.remove("is-invalid");
+            document.getElementById(f.error).style.display = "none";
+        });
+
+        if (!currentPassword.value.trim()) {
+            currentPassword.classList.add("is-invalid");
+            document.getElementById("currentPasswordError").style.display = "block";
+            isValid = false;
+        }
+
+        if (!newPassword.value.trim()) {
+            newPassword.classList.add("is-invalid");
+            document.getElementById("newPasswordError").style.display = "block";
+            isValid = false;
+        }
+
+        if (!confirmPassword.value.trim()) {
+            confirmPassword.classList.add("is-invalid");
+            document.getElementById("confirmPasswordError").style.display = "block";
+            isValid = false;
+        } else if (newPassword.value.trim() && newPassword.value !== confirmPassword.value) {
+            confirmPassword.classList.add("is-invalid");
+            document.getElementById("passwordMismatch").style.display = "block";
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault(); // 전송 중단
+        }
+    });
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const passwordSuccess = /*[[${passwordSuccess != null}]]*/ false;
+    const passwordError = /*[[${passwordError != null}]]*/ false;
+
+    if (passwordSuccess) {
+        new bootstrap.Modal(document.getElementById('passwordSuccessModal')).show();
+    }
+
+    if (passwordError) {
+        new bootstrap.Modal(document.getElementById('passwordErrorModal')).show();
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>결제 내역</title>
+    <!-- ✅ CSS 먼저: 디자인 스타일 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link href="/css/payresult.css" rel="stylesheet">
+
+    <!-- ✅ JS는 CSS보다 나중에, 그리고 가장 마지막 -->
+
+
+</head>
+<body>
+
+<!-- 헤더 fragment 삽입 -->
+<div th:replace="~{header :: header}"></div>
+
+<div class="container mt-5 mb-5">
+    <h2 class="text-center mb-4">🧾 나의 결제 내역</h2>
+
+    <div class="table-responsive">
+        <table class="table table-hover text-center">
+            <thead class="table-light">
+            <tr>
+                <th>결제번호</th>
+                <th>총 금액</th>
+                <th>결제일자</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}" th:data-tid="${order.tid}" class="order-row" style="cursor:pointer;">
+                <td th:text="${order.tid}">TID</td>
+                <td th:text="'₩' + ${#numbers.formatInteger(order.ordTot, 3, 'COMMA')}">₩총금액</td>
+                <td th:text="${order.ordDate}">날짜</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 세부 내역이 여기에 AJAX로 들어감 -->
+    <div id="order-detail" class="mt-5" style="display:none;">
+        <h5 class="mb-3">📦 세부 결제 내역</h5>
+        <div class="row row-cols-1 row-cols-md-3 g-4" id="product-box">
+            <!-- AJAX로 채워짐 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll(".order-row").forEach(row => {
+        row.addEventListener("click", () => {
+            const tid = row.dataset.tid;
+            fetch(`/payresult/detail?tid=${tid}`)
+                .then(res => res.json())
+                .then(data => {
+                    const box = document.getElementById("product-box");
+                    box.innerHTML = "";
+                    data.forEach(p => {
+                        const col = document.createElement("div");
+                        col.className = "col";
+                        col.innerHTML = `
+              <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                  <h6 class="card-title mb-2 fw-bold">${p.pdName}</h6>
+                  <p class="card-text text-muted mb-1">강사: ${p.pdPro}</p>
+                  <p class="card-text text-primary fw-bold">₩${p.pdPrice.toLocaleString()}</p>
+                </div>
+              </div>`;
+                        box.appendChild(col);
+                    });
+                    document.getElementById("order-detail").style.display = "block";
+                });
+        });
+    });
+</script>
+
+</body>
+</html>

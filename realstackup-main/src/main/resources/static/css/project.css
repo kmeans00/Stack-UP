@@ -1,0 +1,220 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.project-container {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #fefefe;
+    color: #333;
+    padding: 150px 50px;
+    margin: 0 auto;
+    width: 70%;
+}
+
+/* 제목 */
+.project-title {
+    font-weight: 600;
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-align: left;
+    color: #222;
+}
+
+/* 검색바 */
+.project-search-bar {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    width: 70%;
+    height: 50px;
+    margin: 20px auto 30px;
+    background-color: #fff;
+    border-radius: 30px;
+    padding: 0 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.project-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 8px;
+    background-color: transparent;
+}
+
+.project-search-divider {
+    width: 1px;
+    height: 24px;
+    background-color: #ccc;
+    margin: 0 8px;
+}
+
+.project-search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #555;
+}
+
+.project-search-btn:hover {
+    color: #55C1D9;
+}
+
+
+.clear-input-btn {
+    font-size: 16px;
+    color: #aaa;
+    cursor: pointer;
+    margin-left: -20px;
+    margin-right: 10px;
+}
+
+.clear-input-btn:hover {
+    color: #666;
+}
+
+.project-up{
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+}
+/* 탭 */
+.project-tabs {
+    display: flex;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #ddd;
+}
+
+.project-tab {
+    padding: 14px 28px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    color: #555;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    border-radius: 4px 4px 0 0;
+}
+
+.project-tab:hover {
+    color: #2d8ea6;
+    background-color: #f8f8f8;
+}
+
+.project-tab.active {
+    color: #55C1D9;
+    border-bottom: 2px solid #55C1D9;
+    background-color: #ffffff;
+}
+
+/* 등록 버튼 */
+.project-register-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 30px;
+}
+
+.project-register-btn {
+    background-color: #55C1D9;
+    height:50px;
+    border: none;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.project-register-btn:hover {
+    background-color: #2d8ea6;
+    transform: translateY(-2px);
+}
+
+.project-register-btn:active {
+    background-color: #23718a;
+    transform: translateY(0);
+}
+
+/* 카드 */
+.project-box {
+    margin: 0 auto 20px;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    position: relative;
+    transition: box-shadow 0.2s ease;
+    cursor: pointer;
+}
+
+.project-box:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+.project-box-title {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #2b2b2b;
+}
+
+.project-date {
+    font-size: 13px;
+    color: #888;
+    margin-top: 5px;
+}
+
+/* 키워드 */
+.project-keywords {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.project-keyword {
+    background-color: #f3f7fc;
+    border: 1px solid #a0cde8;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #2a5d84;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.project-keyword:hover {
+    background-color: #e0effa;
+    cursor: default;
+}
+
+.project-recruit {
+    position: absolute;
+    font-weight: bold;
+    font-size: 1.2rem;
+    right: 20px;
+    top: 20px;
+    color: #55C1D9;
+}
+
+.project-tab-content {
+    display: none;
+}
+
+.project-tab-content.active {
+    display: block;
+}
+
+.nav_project {
+    color: #ffc107 !important;
+    font-weight: bold;
+}

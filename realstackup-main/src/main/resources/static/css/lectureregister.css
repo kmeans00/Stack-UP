@@ -1,0 +1,28 @@
+/* 오류 상태 input 박스 스타일 (붉은 테두리) */
+.input-box.is-invalid {
+    border-color: #dc3545; /* 빨간색 */
+    background-color: #fff6f6;
+}
+
+/* 오류 메시지 */
+.invalid-feedback {
+    text-align: left;
+    font-size: 13px;
+    color: #dc3545;
+    padding-left: 5px;
+    margin-top: 5px;
+}
+
+/* 오류 상태 form-check */
+.input-check.form-check {
+    border-color: #dc3545; /* 빨간색 */
+}
+
+/* 오류 메시지 */
+.form-check-feedback {
+    text-align: left;
+    font-size: 13px;
+    color: #dc3545;
+    padding-left: 5px;
+    margin-top: 5px;
+}

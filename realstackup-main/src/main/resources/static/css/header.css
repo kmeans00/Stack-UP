@@ -1,0 +1,28 @@
+
+.header_profile_img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: contain;    /* ✅ 전체 이미지 비율 유지하며 맞춤 */
+    border: 1px solid #ccc;
+    background-color: white;
+}
+
+.navbar {
+    position: fixed; /* 헤더 고정 */
+    top: 0;          /* 화면 상단에 고정 */
+    left: 0;         /* 화면 왼쪽에 고정 */
+    width: 100%;     /* 화면 가로에 맞게 설정 */
+    z-index: 1000;   /* 다른 요소들 위에 표시되도록 설정 */
+}
+
+.btn-yes{
+    background-color: #55C1D9;
+    color: white;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.3s ease;
+}

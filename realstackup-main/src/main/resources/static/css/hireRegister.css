@@ -1,0 +1,245 @@
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+    margin: 0;
+    padding: 40px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 40px 50px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    color: #2d2d2d;
+    text-align: center;
+    display: block;
+    width: 100%;
+}
+
+.section {
+    margin-bottom: 40px;
+}
+
+.section h2 {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    border-left: 5px solid #55C1D9;
+    padding-left: 10px;
+    color: #2d8ea6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-grid.full {
+    grid-template-columns: 1fr;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    font-size: 16px;
+}
+
+.form-group input,
+.form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    font-size: 15px;
+    background-color: #fefefe;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #55C1D9;
+    outline: none;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block;
+    background: none;
+    opacity: 1;
+}
+
+.template-upload-btn {
+    background-color: #f3f7fc;
+    color: #2a5d84;
+    font-weight: bold;
+    border: 1px solid #a0cde8;
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: background-color 0.2s;
+}
+
+.template-upload-btn:hover {
+    background-color: #e0effa;
+}
+
+.template-preview img {
+    max-width: 100%;
+    margin-top: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.template-filename {
+    margin-top: 5px;
+    font-size: 14px;
+    color: #666;
+}
+
+.form-btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.submit-btn,
+.cancel-btn {
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    border: 2px solid #55C1D9;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.submit-btn {
+    background-color: #55C1D9;
+    color: #fff;
+}
+
+.submit-btn:hover {
+    background-color: #2d8ea6;
+}
+
+.cancel-btn {
+    background-color: #fff;
+    color: #55C1D9;
+}
+
+.cancel-btn:hover {
+    background-color: #e0f3f9;
+}
+
+/* 달력 전체 스타일 */
+.flatpickr-calendar.inline {
+    width: 80%;
+    height: auto;
+    margin: 16px auto 0;
+    border-radius: 12px;
+    border: 1px solid #a0cde8;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+/* 월/년 선택 상단 영역 */
+.flatpickr-months {
+    width: 100%;
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    padding: 10px;
+    border: none;
+    background: none;
+    text-align: center;
+}
+
+.flatpickr-months .flatpickr-month {
+    font-weight: bold;
+}
+
+.flatpickr-current-month {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.flatpickr-monthDropdown-months,
+.numInput.flatpickr-month {
+    font-size: 16px;
+    height: 36px;
+    background: transparent;
+    border: none;
+}
+
+.numInputWrapper input {
+    font-size: 16px;
+    background: transparent;
+    border: none;
+}
+
+.flatpickr-innerContainer {
+    width: 100%;
+    max-width: 850px;
+    display: flex;
+    justify-content: center;
+    padding: 0 10px;
+    background: none;
+}
+
+.flatpickr-days {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    background: none;
+}
+
+.flatpickr-day {
+    height: 48px;
+    line-height: 48px;
+    width: 48px;
+    margin: 4px;
+    text-align: center;
+    font-size: 16px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.flatpickr-day:hover {
+    background-color: #e0effa;
+    cursor: pointer;
+}
+
+.nav_hire {
+    color: #ffc107 !important;
+    font-weight: bold;
+}

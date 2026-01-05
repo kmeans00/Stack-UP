@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>STACK UP - 기업</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/company.css}">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+
+<!-- 헤더 -->
+<div th:replace="header :: header"></div>
+
+<main>
+  <div id="bookmarkAlert" class="alert alert-success alert-dismissible fade show" role="alert" style="display: none; position: fixed; bottom: 0px; right: 10px; z-index: 9999;">
+    북마크에 추가되었습니다!
+    <button type="button" class="btn-close" onclick="hideBookmarkAlert()"></button>
+  </div>
+
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    const originalTotalPages = /*[[${totalPages}]]*/ 1;
+    const originalCurrentPage = /*[[${currentPage}]]*/ 1;
+    const pageSize = 15;
+    /*]]>*/
+
+    function updatePagination(totalItems, pageSize) {
+      const totalPages = Math.ceil(totalItems / pageSize);
+      const pagination = document.querySelector(".pagination");
+      pagination.innerHTML = "";
+
+      for (let i = 1; i <= totalPages; i++) {
+        const li = document.createElement("li");
+        li.className = "page-item";
+        const a = document.createElement("a");
+        a.className = "page-link";
+        a.href = "#";
+        a.textContent = i;
+        pagination.appendChild(li);
+        li.appendChild(a);
+      }
+    }
+
+    // 클릭 시 북마크 추가 또는 삭제
+    function toggleCompanyStar(element, coId, coLogo, coName, coCnt) {
+      const icon = element.querySelector('i');
+      const isAdding = icon.classList.contains('bi-star');
+
+      const interestData = {
+        itUserId: coId,
+        itType: 2,
+        itImg: coLogo,
+        itName: coName,
+        itCnt: coCnt // coCnt를 추가
+      };
+
+      const url = isAdding ? '/interest/add' : '/interest/delete';
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(interestData)
+      })
+              .then(res => {
+                if (!res.ok) throw new Error('서버 오류');
+
+                icon.classList.toggle('bi-star', !isAdding);
+                icon.classList.toggle('bi-star-fill', isAdding);
+                icon.style.color = isAdding ? 'gold' : '';
+
+                const message = isAdding ? '⭐ 북마크에 추가되었습니다!' : '❌ 북마크에서 삭제되었습니다.';
+                showBookmarkAlert(message);
+              })
+              .catch(() => {
+                showBookmarkAlert("❌ 서버 오류! 다시 시도해주세요.");
+              });
+    }
+
+    // 클릭 핸들러
+    function handleCompanyStarClick(element) {
+      const { coid, cologo, coname, cocnt } = element.dataset; // cocnt를 가져옵니다.
+      toggleCompanyStar(element, coid, cologo, coname, cocnt); // cocnt를 전달
+    }
+
+
+    function showBookmarkAlert(message) {
+      const alert = document.getElementById("bookmarkAlert");
+      alert.innerHTML = `${message} <button type="button" class="btn-close" onclick="hideBookmarkAlert()"></button>`;
+      alert.style.display = "block";
+
+      setTimeout(() => {
+        alert.style.display = "none";
+      }, 1000);
+    }
+
+    function hideBookmarkAlert() {
+      const alert = document.getElementById("bookmarkAlert");
+      alert.style.display = "none";
+    }
+
+    // ✅ 변경된 toggleCompanyStar 함수
+    function toggleCompanyStar(element, coId, coLogo, coName, coCnt) {
+      const icon = element.querySelector('i');
+      const isAdding = icon.classList.contains('bi-star');
+
+      const interestData = {
+        itUserId: coId,
+        itType: 2,
+        itImg: coLogo,
+        itName: coName,
+        itCnt: coCnt // coCnt를 전달
+      };
+
+      const url = isAdding ? '/interest/add' : '/interest/delete';
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(interestData)
+      })
+              .then(res => {
+                if (!res.ok) throw new Error('서버 오류');
+
+                icon.classList.toggle('bi-star', !isAdding);
+                icon.classList.toggle('bi-star-fill', isAdding);
+                icon.style.color = isAdding ? 'gold' : '';
+
+                const message = isAdding ? '⭐ 북마크에 추가되었습니다!' : '❌ 북마크에서 삭제되었습니다.';
+                showBookmarkAlert(message);
+              })
+              .catch(() => {
+                showBookmarkAlert("❌ 서버 오류! 다시 시도해주세요.");
+              });
+    }
+
+    // 클릭 핸들러
+    function handleCompanyStarClick(element) {
+      const { coid, cologo, coname, cocnt } = element.dataset; // cocnt 값을 가져옵니다.
+      toggleCompanyStar(element, coid, cologo, coname, cocnt); // coCnt를 전달
+    }
+
+
+  </script>
+
+  <section class="company-section">
+    <h1>기업</h1>
+
+    <div class="company-search-bar">
+      <form method="get" action="/company" class="d-flex w-100">
+        <input type="text" id="companySearchInput" name="search" class="company-search-input" placeholder="기업명, 기업 규모 검색" th:value="${search}">
+        <span id="clearInputBtn" class="clear-input-btn" style="display: none;">X</span>
+        <div class="company-search-divider"></div>
+        <button type="submit" class="company-search-btn">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+    </div>
+
+
+    <div class="company-cards">
+      <div class="company-card" th:each="company : ${companyList}">
+        <form id="companyForm-${company.coId}" th:action="@{/company/detail}" method="post">
+          <input type="hidden" name="coId" th:value="${company.coId}">
+
+          <span class="star"
+                th:if="${session.loginUser != null}"
+                th:attr="data-coid=${session.loginUser.userId}, data-cocnt=${company.coCnt}, data-cologo=${company.coLogo}, data-coname=${company.bNm}"
+                onclick="handleCompanyStarClick(this)">
+               <i th:class="${bookmarkedCoCntList != null and bookmarkedCoCntList.contains(company.coCnt)} ? 'bi bi-star-fill start2' : 'bi bi-star start2'"
+                  th:style="${bookmarkedCoCntList != null and bookmarkedCoCntList.contains(company.coCnt)} ? 'color: gold;' : ''"></i>
+          </span>
+
+
+
+          <div class="company-logo">
+            <img th:src="@{'/' + ${company.coLogo}}" alt="로고 이미지"
+                 onerror="this.onerror=null; this.src='/images/noimg.png';">
+          </div>
+          <p class="co_type" th:text="${company.coSize}">기업 크기</p>
+          <p class="name" th:text="${company.bNm}">기업명</p>
+          <p class="description ellipsis-two-line" th:text="${company.coSlogan}">기업 슬로건</p>
+          <p class="co_address ellipsis-two-line" th:text="${company.bAdr}">주소</p>
+
+          <button class="showmethecompany" type="submit">자세히 보기</button>
+        </form>
+      </div>
+    </div>
+    <!-- 🔍 검색 결과 없을 때 메시지 표시 -->
+    <div th:if="${#lists.isEmpty(companyList)}" class="text-center mt-5">
+      <p>🔍 검색 결과가 없습니다.</p>
+    </div>
+
+    <nav th:if="${totalPages > 0}">
+      <ul class="pagination justify-content-center">
+        <th:block
+                th:with="
+        pageBlock=5,
+        startPage=${(currentPage - 1) / pageBlock * pageBlock + 1},
+        tmpEnd=${startPage + pageBlock - 1},
+        endPage=${tmpEnd > totalPages ? totalPages : tmpEnd}">
+
+          <!-- 처음 페이지 (반원 왼쪽) -->
+          <li class="page-item page-end" th:if="${startPage > 1}">
+            <a class="page-link" th:href="@{/company(page=1, search=${search})}">«</a>
+          </li>
+
+          <!-- 이전 블럭 (타원) -->
+          <li class="page-item page-arrow" th:if="${startPage > 1}">
+            <a class="page-link" th:href="@{/company(page=${startPage - pageBlock}, search=${search})}">‹</a>
+          </li>
+
+          <!-- 숫자 페이지 (동그라미) -->
+          <li class="page-item page-number"
+              th:each="i : ${#numbers.sequence(startPage, endPage)}"
+              th:classappend="${i == currentPage} ? 'active'">
+            <a class="page-link"
+               th:href="@{/company(page=${i}, search=${search})}"
+               th:text="${i}">
+            </a>
+          </li>
+
+          <!-- 다음 블럭 (타원) -->
+          <li class="page-item page-arrow" th:if="${endPage < totalPages}">
+            <a class="page-link" th:href="@{/company(page=${startPage + pageBlock}, search=${search})}">›</a>
+          </li>
+
+          <!-- 마지막 페이지 (반원 오른쪽) -->
+          <li class="page-item page-end right" th:if="${endPage < totalPages}">
+            <a class="page-link" th:href="@{/company(page=${totalPages}, search=${search})}">»</a>
+          </li>
+
+        </th:block>
+      </ul>
+    </nav>
+
+
+  </section>
+</main>
+
+</body>
+</html>

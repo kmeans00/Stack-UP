@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>채용 공고 상세</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" href="/css/hireContent.css">
+</head>
+<body style="padding-top: 100px;">
+<div th:replace="~{header :: header}"></div>
+
+<div class="hire-content-container">
+    <!-- 상단: 좌측 회사명+제목 / 우측 지원 버튼 -->
+    <div class="hire-header">
+        <div class="hire-header-left">
+            <div class="company-name" th:text="'(주)' + ${companyContent.bNm}">기업명</div>
+            <h1 class="hire-title" th:text="${hireContent.hrName}">채용 제목</h1>
+        </div>
+        <div class="hire-header-right">
+            <div class="hire-right" th:if="${user != null}">
+                <form th:action="@{/hireContentApply}" method="post" th:if="${hireContent.checkedHire == null or hireContent.checkedHire == 0}">
+                    <input type="hidden" name="hireNum" th:value="${hireContent.hrNum}">
+                    <input type="hidden" name="hrBNm" th:value="${companyContent.bNm}">
+                    <button type="submit" class="apply-btn-large">지원하기</button>
+                </form>
+                <button class="apply-btn-large done" th:if="${hireContent.checkedHire == 1}" disabled>지원 완료</button>
+            </div>
+            <div th:if="${company != null and company.coId == hireContent.hrCoIdFk}">
+                <button class="edit-btn" th:onclick="|location.href='/hireModify?hrNum=${hireContent.hrNum}'|">수정하기</button>
+                <button type="button" class="delete-btn" onclick="openModal('deleteConfirmModal')">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 정보 박스 -->
+    <div class="info-section-split">
+        <div class="info-col">
+            <div class="info-title-main">회사 정보</div>
+            <div class="info-row"><span class="info-label">기업명</span><span class="info-value" th:text="${companyContent.bNm}">기업명</span></div>
+            <div class="info-row"><span class="info-label">기업규모</span><span class="info-value" th:text="${companyContent.coSize}">123-45-67890</span></div>
+            <div class="info-row"><span class="info-label">대표자</span><span class="info-value" th:text="${companyContent.pNm}">홍길동</span></div>
+            <div class="info-row"><span class="info-label">설립일</span><span class="info-value" th:text="${companyContent.startDt}">2020-01-01</span></div>
+        </div>
+        <div class="info-col">
+            <div class="info-title-main">채용 조건</div>
+            <div class="info-row"><span class="info-label">경력</span><span class="info-value" th:text="${hireContent.hrCar}">신입</span></div>
+            <div class="info-row"><span class="info-label">모집 일자</span><span class="info-value" th:text="' ~ '+${hireContent.hrEndDt}"></span></div>
+            <div class="info-row"><span class="info-label">고용형태</span><span class="info-value" th:text="${hireContent.hrDate}">정규직</span></div>
+            <div class="info-row"><span class="info-label">급여</span><span class="info-value" th:text="${hireContent.hrSalary}">회사 내규에 따름</span></div>
+        </div>
+    </div>
+
+    <!-- 공고 내용 -->
+    <div class="hire-content-body">
+        <div class="hire-image" th:if="${hireContent.hrImg != null}">
+            <img th:src="@{'/'+${hireContent.hrImg}}" alt="공고 이미지">
+        </div>
+        <div class="hire-description" th:if="${hireContent.hrContent != null or !#strings.isEmpty(hireContent.hrContent)}" th:utext="${hireContent.hrContent}">
+            공고 내용
+        </div>
+    </div>
+
+    <div class="hire-footer">
+        <div class="left-actions" th:if="${company != null and company.coId == hireContent.hrCoIdFk}">
+            <button class="applicant-btn" onclick="openModal('hireApplicantModal')">지원자 목록 보기</button>
+        </div>
+        <div class="right-actions">
+            <button class="back-btn" onclick="window.location.href='/hire'">뒤로 가기</button>
+        </div>
+    </div>
+</div>
+
+<!-- 지원자 목록 모달 -->
+<div id="hireApplicantModal" class="modal">
+    <div class="modal-content" style="width: 75%;">
+        <span class="modal-close" onclick="closeModal('hireApplicantModal')">&times;</span>
+        <h2 class="modal-title">지원자 목록</h2>
+        <div class="applicant-table-wrapper">
+            <table class="applicant-table">
+                <thead>
+                <tr><th>이미지</th><th>이름</th><th>전화번호</th><th>이메일</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="applicant : ${applicants}" th:attr="data-user-id=${applicant.userId}" onclick="submitUserForm(this)">
+                    <td>
+                        <img th:if="${applicant.userImg != null}" th:src="@{${applicant.userImg}}" alt="이미지" />
+                        <i th:unless="${applicant.userImg != null}" class="bi bi-person-circle" style="font-size: 40px; color: #333;"></i>
+                    </td>
+                    <td th:text="${applicant.userName}">이름</td>
+                    <td th:text="${applicant.userTel}">전화</td>
+                    <td th:text="${applicant.userEmail}">이메일</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div id="deleteConfirmModal" class="delete-modal-overlay">
+    <div class="delete-modal-box">
+        <span class="delete-modal-close" onclick="closeModal('deleteConfirmModal')">&times;</span>
+        <h5 class="modal-title mb-3">정말 삭제하시겠습니까?</h5>
+        <p class="mb-4 text-muted">삭제 후에는 되돌릴 수 없습니다.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <button class="btn btn-secondary" onclick="closeModal('deleteConfirmModal')">취소</button>
+            <form th:action="@{/hireDelete}" method="get">
+                <input type="hidden" name="hrNum" th:value="${hireContent.hrNum}">
+                <button type="submit" class="btn btn-danger">삭제</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = "block";
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById("hireApplicantModal");
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+        const deleteModal = document.getElementById("deleteConfirmModal");
+        if (event.target === deleteModal) {
+            deleteModal.style.display = "none";
+        }
+    }
+
+    function submitUserForm(row) {
+        const userId = row.dataset.userId;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/user';
+
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'userId';
+        hiddenInput.value = userId;
+
+        form.appendChild(hiddenInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* 기본 스타일 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+/* 전체 테이블 스타일 */
+body{
+    margin-top: 150px;
+}
+
+table {
+    font-size: 15px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* 호버 시 행 강조 */
+.table-hover tbody tr:hover {
+    background-color: #f1f3f5;
+}
+
+/* 테이블 헤더 스타일 */
+th {
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    border-bottom: 2px solid #dee2e6;
+}
+
+/* 셀 내부 간격 */
+td, th {
+    padding: 14px 20px;
+    vertical-align: middle;
+}
+
+/* 제목 스타일 */
+h2 {
+    font-weight: 700;
+    font-size: 1.8rem;
+    color: #212529;
+}
+
+/* 세부 카드 스타일 */
+#order-detail .card {
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+}
+
+#order-detail .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#order-detail .card-title {
+    font-size: 16px;
+}
+
+#order-detail .card-text {
+    font-size: 14px;
+}
+
+.nav_lecture {
+    color: #ffc107 !important;      /* 강조 색상 (노랑) */
+    font-weight: bold;
+}

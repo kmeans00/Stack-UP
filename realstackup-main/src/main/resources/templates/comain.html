@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>기업 프로필</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <link rel="stylesheet" th:href="@{/css/comain.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <script type="text/javascript"
+            src="//dapi.kakao.com/v2/maps/sdk.js?appkey=9b3c734eeb1eefecdca108c4e6af3624&libraries=services&autoload=true">
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let isEditMode = false;
+            const editIcon = document.getElementById('edit-name');
+            const editButton = document.getElementById('edit-button');
+
+            // 편집 모드 켜기
+            editIcon.addEventListener('click', () => {
+                isEditMode = true;
+                document.querySelectorAll('.editable').forEach(el => {
+                    const input = el.querySelector('input, textarea');
+                    const text = el.querySelector('.text');
+                    if (input && text) {
+                        input.style.display = 'block';
+                        text.style.display = 'none';
+                        input.value = text.textContent.trim();
+                    }
+                });
+                editIcon.style.display = 'none';
+                editButton.style.display = 'inline-block';
+            });
+
+            editButton.addEventListener('click', () => {
+                isEditMode = false;
+                document.querySelectorAll('.editable').forEach(el => {
+                    const input = el.querySelector('input, textarea');
+                    const text = el.querySelector('.text');
+                    if (input && text) {
+                        text.textContent = input.value.trim();
+                        input.style.display = 'none';
+                        text.style.display = 'block';
+                    }
+                });
+                editIcon.style.display = 'inline-block';
+                editButton.style.display = 'none';
+                document.getElementById('profile-file').style.display = 'none';
+                document.getElementById('company-form').submit(); // 전송
+            });
+
+            // 프로필 클릭 시 사진 올림
+            document.getElementById("profile-img").addEventListener("click", function () {
+                if (isEditMode) {
+                    document.getElementById("profile-file").click();
+                }
+            });
+
+            document.getElementById("profile-file").addEventListener("change", function (event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        document.getElementById("profile-img").src = e.target.result; // ✅ 이미지 src 교체
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById('map');
+            const mapOptions = {
+                center: new kakao.maps.LatLng(33.450701, 126.570667), // 기본 중심
+                level: 6
+            };
+            const map = new kakao.maps.Map(container, mapOptions);
+            const geocoder = new kakao.maps.services.Geocoder();
+
+            // 주소 텍스트 가져오기
+            const rawAddress = document.getElementById('company-address-text')?.textContent.trim();
+            const name = document.getElementById('company-name')?.textContent.trim();
+
+            if (rawAddress) {
+                const cleanAddress = sanitizeAddress(rawAddress);
+
+                geocoder.addressSearch(cleanAddress, function(result, status) {
+                    if (status === kakao.maps.services.Status.OK) {
+                        const coords = new kakao.maps.LatLng(result[0].y, result[0].x);
+                        map.setCenter(coords);
+
+                        const marker = new kakao.maps.Marker({
+                            map: map,
+                            position: coords
+                        });
+
+                        const infowindow = new kakao.maps.InfoWindow({
+                            content: `<div style="width:150px;text-align:center;padding:2px 0;">${name}</div>`
+                        });
+                        infowindow.open(map, marker);
+                    } else {
+                        console.log("⚠️ 주소 변환 실패: " + cleanAddress);
+                    }
+                });
+            }
+
+            // 주소 정제 함수
+            function sanitizeAddress(address) {
+                // 1. 우편번호 제거: 시작하는 5자리 숫자
+                address = address.replace(/^\d{5}\s*/, '');
+
+                // 2. 괄호로 된 지번/건물명 제거
+                address = address.replace(/\([^)]*\)/g, '');
+
+                // 3. 불필요한 특수기호나 중복 공백 정리
+                address = address.replace(/\s+/g, ' ').trim();
+
+                return address;
+            }
+
+        });
+
+
+    </script>
+
+</head>
+<body>
+
+<div th:include="header :: header"></div>
+
+<div class="comain-container">
+    <form id="company-form" action="/updateCompany" method="post" enctype="multipart/form-data">
+        <div class="profile">
+            <div class="company-box"><div class="company-1" style="display: flex; align-items: center; gap: 20px;">
+                <!-- 로고 영역 -->
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <img class="profile-logo" id="profile-img" th:src="@{'/' + ${company.coLogo}}" alt="Profile Image" style="cursor: pointer;" onerror="this.onerror=null; this.src='/images/noimg.png';">
+                    <input type="file" name="coLogo" id="profile-file" accept="image/*" style="display: none;">
+                </div>
+
+                <!-- 오른쪽 정보와 버튼 묶음 -->
+                <div style="width: 100%">
+                    <!-- 연필 / 수정 버튼 -->
+                    <div style="text-align: right">
+                        <i class="bi bi-pencil pencil-icon edit-icon" id="edit-name"
+                           th:style="${modifyauth} ? 'display: block;' : 'display: none;'"></i>
+                        <button id="edit-button" type="button" class="btn btn-sm btn-outline-secondary" style="display: none;">수정하기</button>
+                    </div>
+
+                    <div class="info-line">
+                        <strong>기업이름 :</strong>
+                        <p class="text" id="company-name" th:text="${company.BNm}">기업이름</p>
+                    </div>
+                    <div class="info-line">
+                        <strong>기업 규모 :</strong>
+                        <p class="text" th:text="${company.coSize}">대기업</p>
+                    </div>
+                    <div class="info-line">
+                        <strong>대표명 :</strong>
+                        <p class="text" th:text="${company.PNm}">대표명</p>
+                    </div>
+                    <div class="info-line">
+                        <strong>사업자번호 :</strong>
+                        <p class="text" th:text="${company.BNo}">사업자번호</p>
+                    </div>
+
+                </div>
+            </div>
+
+                <div class="editable">
+                    <strong>한줄 소개</strong>
+                    <p class="text" style="margin-top: 10px" th:text="${company.coSlogan}"></p>
+                    <input type="text" style="display: none" name="coSlogan" th:value="${company.coSlogan}" class="form-control">
+                </div>
+            </div>
+
+            <div class="recruit-box">
+                <div class="recruit-header">
+                    <strong>채용공고</strong>
+                    <span style="color: #2a5d84;">현재 채용중 <span th:text="${countIngHire}">0</span>건</span>
+                </div>
+
+                <div th:each="hire : ${hiresByCoId}"
+                     class="recruit-card"
+                     th:onclick="|location.href='/hireContent?hrNum=${hire.hrNum}'|"
+                     style="cursor: pointer;">
+                        <div class="asdf">
+                            <strong class="hire-title" th:text="${hire.hrName}">기업 A 채용공고</strong>
+
+                            <div class="tags">
+                                <th:block th:each="keyword : ${#strings.arraySplit(hire.hrKeyword, ',')}">
+                                    <span th:text="${keyword}">#키워드</span>
+                                </th:block>
+                            </div>
+
+                            <!-- ✅ 지원자 수 표시 -->
+                            <div class="apply-count" style="font-size: 12px; margin-top: 5px; color: #666;">
+                                지원자 수: <span th:text="${hire.applyCount}">0</span>명
+                            </div>
+                        </div>
+                        <div class="date">
+                            <span th:text="'~'+ ${hire.hrEndDt}">~ 2025.04.30</span>
+                        </div>
+                    </div>
+            </div>
+
+        </div>
+
+        <div class="company-other">
+            <div class="description-box">
+                <strong>기업소개</strong>
+                <div class="editable">
+                    <p class="text cocontent editable2" style="margin-top: 10px" th:text="${company.coContent}"></p>
+                    <textarea name="coContent" class="form-control editable2" style="display: none;" th:text="${company.coContent}"></textarea>
+                </div>
+            </div>
+            <div class="map-box">
+                <div class="editable">
+                    <p class="text" id="company-address-text" th:text="${company.BAdr}"></p>
+                </div>
+                <div class="mappage" style="height: 90%; border: 1px solid #4b2e1e; margin-bottom: 10px;">
+                    <div id="map" style="width:100%;height:100%;"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <div class="footer-info">
+
+                <div class="editable d-flex align-items-center" style="gap: 10px;">
+                    <strong style="white-space: nowrap;">전화번호 :</strong>
+                    <p class="text mb-0" th:text="${company.BTel}">전화번호8</p>
+                </div>
+
+                <div class="editable d-flex align-items-center" style="gap: 10px;">
+                    <strong style="white-space: nowrap;">이메일 :</strong>
+                    <p class="text mb-0" th:text="${company.coEmail}">이메일</p>
+                </div>
+
+                <div class="editable d-flex align-items-center" style="gap: 10px;">
+                    <strong style="white-space: nowrap;">팩스 :</strong>
+                    <p class="text mb-0" th:text="${company.fax}">팩스</p>
+                </div>
+
+            </div>
+        </div>
+
+
+    </form>
+</div>
+
+<!-- main.html -->
+<script th:inline="javascript">
+    const openModal = /*[[${openModal} ?: false]]*/ false;
+
+    if (String(openModal) === 'true' && sessionStorage.getItem('openModalShown') !== 'true') {
+        const passwordModal = new bootstrap.Modal(document.getElementById('passwordCheckModal'));
+        passwordModal.show();
+        sessionStorage.setItem('openModalShown', 'true');
+    }
+</script>
+
+<script>
+    // 페이지 로딩 끝나면 플래그 제거
+    window.addEventListener('DOMContentLoaded', function () {
+        sessionStorage.removeItem('openModalShown');
+    });
+</script>
+
+</body>
+</html>

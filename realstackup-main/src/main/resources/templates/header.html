@@ -1,0 +1,130 @@
+<div th:fragment="header">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <img th:src="@{/images/stlogo.svg}" alt="STACK UP 로고" width="100">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <!-- 기업이 로그인한 경우 main 링크를 comain으로 변경 -->
+          <li class="nav-item">
+            <a class="nav-link"
+               th:classappend="${activeMenu} == 'home' ? ' nav_home' : ''"
+               th:href="${session.loginCompany != null} ? @{/comain} : @{/main}">
+              홈
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link"
+               th:classappend="${activeMenu} == 'people' ? ' nav_people' : ''"
+               th:href="${session.loginCompany != null} ? @{/copeople} : @{/people}">
+              사람
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link"
+               th:classappend="${activeMenu} == 'company' ? ' nav_company' : ''"
+               th:href="${session.loginCompany != null} ? @{/cocompany} : @{/company}">
+              기업
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav_hire" th:href="@{/hire}">채용정보</a>
+          </li>
+
+          <!-- 기업이 로그인한 경우 다른 메뉴 항목들 숨김 -->
+          <li class="nav-item" th:if="${session.loginCompany == null}">
+            <a class="nav-link nav_project" th:href="@{/project}">프로젝트</a>
+          </li>
+          <li class="nav-item" th:if="${session.loginCompany == null}">
+            <a class="nav-link nav_it" th:href="@{/ITnews}">IT뉴스</a>
+          </li>
+          <li class="nav-item" th:if="${session.loginCompany == null}">
+            <a class="nav-link nav_sc" th:href="@{/ExActivity}">대외활동</a>
+          </li>
+          <li class="nav-item" th:if="${session.loginCompany == null}">
+            <a class="nav-link nav_lecture" th:href="@{/lecture}">강의</a>
+          </li>
+
+          <li class="nav-item nav_community">
+            <a class="nav-link nav_community" th:href="@{/board/main}">커뮤니티</a>
+          </li>
+
+          <!-- 유저가 로그인한 경우 헤더 -->
+          <li class="nav-item dropdown" th:if="${session.loginUser != null}">
+            <a class="nav-link" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img class="header_profile_img"
+                   th:src="@{'/' + ${session.loginUser.userImg}}"
+                   alt="유저 이미지"
+                   onerror="this.onerror=null; this.src='/images/person.jpg';">
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <!-- 소셜 로그인 유저 (provider != null): 바로 마이페이지 이동 -->
+              <li th:if="${session.loginUser != null and session.loginUser.provider != null}">
+                <a class="dropdown-item" th:href="@{/mypage}">마이페이지</a>
+              </li>
+
+              <!-- 일반 로그인 유저 (provider == null): 모달로 이동 -->
+              <li th:if="${session.loginUser != null and session.loginUser.provider == null}">
+                <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#passwordCheckModal">마이페이지</a>
+              </li>
+
+              <li><a class="dropdown-item" th:href="@{/payresult}">결제내역</a></li>
+              <li><a class="dropdown-item" href="/logout">로그아웃</a></li>
+            </ul>
+          </li>
+
+          <!-- 기업이 로그인한 경우 헤더 -->
+          <li class="nav-item dropdown" th:if="${session.loginCompany != null}">
+            <a class="nav-link" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img class="header_profile_img" th:src="@{'/' + ${session.loginCompany?.coLogo}}" onerror="this.src='/images/noimg.png';" />
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#passwordCheckModal">마이페이지</a></li>
+              <li><a class="dropdown-item" href="/logout">로그아웃</a></li>
+            </ul>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 🔽 비밀번호 확인 모달을 header 내부에 포함 -->
+  <div class="modal fade" id="passwordCheckModal" tabindex="-1" aria-labelledby="passwordCheckModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="passwordCheckForm" method="POST" action="/checkPassword">
+          <div class="modal-header">
+            <h5 class="modal-title" id="passwordCheckModalLabel">비밀번호 확인</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+          </div>
+          <div class="modal-body">
+
+            <!-- ✅ 유저 로그인 시 -->
+            <div th:if="${session.loginUser != null}">
+              <input type="hidden" name="userId" th:value="${session.loginUser.userId}" id="hiddenUserId">
+              <input type="password" id="passwordInput" name="userPwd" class="form-control" placeholder="비밀번호를 입력하세요"
+                     th:classappend="${passwordError} != null ? ' is-invalid' : ''">
+              <div class="invalid-feedback text-center" th:if="${passwordError != null}" th:text="${passwordError}"></div>
+            </div>
+
+            <!-- ✅ 기업 로그인 시 -->
+            <div th:if="${session.loginCompany != null}">
+              <input type="hidden" name="coId" th:value="${session.loginCompany.coId}" id="hiddenCoId">
+              <input type="password" id="passwordInput" name="coPwd" class="form-control" placeholder="기업 비밀번호를 입력하세요"
+                     th:classappend="${passwordError} != null ? ' is-invalid' : ''">
+              <div class="invalid-feedback text-center" th:if="${passwordError != null}" th:text="${passwordError}"></div>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-yes">확인</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>

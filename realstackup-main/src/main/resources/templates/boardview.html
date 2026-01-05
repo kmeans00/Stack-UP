@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>STACK UP 커뮤니티</title>
+    <link rel="stylesheet" th:href="@{/css/board.css}">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+</head>
+<body>
+
+<!-- 헤더 -->
+<div th:replace="~{header :: header}"></div>
+
+<main class="board-view-container">
+
+    <!-- 게시글 박스 -->
+    <div class="post-box">
+
+        <!-- 태그 -->
+        <div class="post-header">
+            <!-- HOT 라벨 -->
+            <span class="label hot" th:if="${session.post.boardLikeCnt > 10}">HOT</span>
+
+            <!-- 기업, 관리자 라벨 -->
+            <span th:switch="${post.userType}">
+                    <span th:case="'2'" class="label company">기업</span>
+                    <span th:case="'3'" class="label admin">관리자</span>
+            </span>
+        </div>
+
+        <div class="post-header d-flex justify-content-between align-items-center">
+            <!-- 제목 -->
+            <h2 class="post-title" th:text="${session.post?.boardName}">제목</h2>
+
+            <!-- 수정 / 삭제 버튼 *작성자에게만 보임 -->
+            <div class="d-flex gap-2"
+                 th:th:if="${session.loginUser != null and session.loginUser.userId == session.post.userId and session.post.userType == '1'}
+                           or
+                           ${session.loginCompany != null and session.loginCompany.coId == session.post.coId and session.post.userType == '2'}">
+
+                <!-- 수정 -->
+                <a th:href="@{/board/modify/{id}(id=${session.post.boardNum})}"
+                   class="board-edit-btn">수정</a>
+
+                <!-- 삭제 -->
+                <button type="button" class="board-delete-btn"
+                        data-bs-toggle="modal"
+                        th:attr="data-board-num=${session.post.boardNum}"
+                        data-bs-target="#deleteModal">
+                    삭제
+                </button>
+            </div>
+        </div>
+
+        <div class="post-meta d-flex justify-content-between align-items-center gap-2">
+            <span class="d-flex align-items-center gap-2">
+                <img th:if="${session.post.profileImg != null}" th:src="@{'/'+${session.post.profileImg}}"
+                     alt="프로필 이미지" class="profile-img"
+                     style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                <i th:if="${session.post.profileImg == null}" class="bi bi-person-circle" style="font-size: 24px;"></i>
+                <span th:text="${session.post.boardWriter}">작성자</span>
+            </span>
+            <span class="d-flex align-items-center gap-1">
+                <i class="bi bi-calendar-event"></i>
+                <span th:text="${#temporals.format(session.post.boardRegDate, 'yyyy.MM.dd HH:mm')}">작성일</span>
+            </span>
+        </div>
+
+        <!-- 게시글 내용 -->
+        <div class="post-content" th:utext="${session.post.boardContent}"></div>
+
+        <div class="post-stats d-flex align-items-center gap-4">
+
+            <!-- 좋아요 버튼 -->
+            <span class="like-wrapper d-flex align-items-center">
+            <i class="bi like-btn bi-hand-thumbs-up"
+               th:attr="data-board-num=${session.post.boardNum}">
+            </i>
+                <span class="ms-1 like-label">
+                    좋아요 <span class="like-count" th:text="${session.post.boardLikeCnt}">0</span>
+                </span>
+            </span>
+
+            <!-- 조회수 -->
+            <span class="d-flex align-items-center">
+                <i class="bi bi-eye me-1"></i>
+                <span>조회수 <span th:text="${session.post.boardClickCnt}">0</span></span>
+            </span>
+
+            <!-- 댓글 수 -->
+            <span class="d-flex align-items-center">
+                <i class="bi bi-chat-dots me-1"></i>
+                <span>댓글 <span th:text="${session.commentCount}">0</span></span>
+            </span>
+        </div>
+    </div>
+
+    <!-- 댓글 작성란 -->
+    <form th:action="@{/board/comment}" method="post" class="comment-form">
+        <input type="hidden" name="boardNum" th:value="${session.post.boardNum}" />
+        <input type="text" name="cmContent" placeholder="댓글을 입력하세요" required>
+        <button type="submit" class="comment-btn">등록</button>
+    </form>
+
+    <!-- 댓글 목록 -->
+    <div class="comment-section">
+        <div class="comment" th:if="${session.comments != null}" th:each="comment : ${session.comments}">
+            <!-- 상단: 프로필, 작성자, 시간, 삭제 버튼 -->
+            <div class="comment-header d-flex justify-content-between align-items-center">
+                <div class="comment-meta d-flex align-items-center gap-2">
+                    <img th:if="${comment.profileImg != null}" th:src="@{${comment.profileImg}}"
+                         alt="프로필 이미지" class="profile-img">
+                    <i th:if="${comment.profileImg == null}" class="bi bi-person-circle profile-icon"></i>
+                    <span class="comment-writer" th:text="${comment.cmWriteName}">작성자</span>
+                    <span class="comment-date" th:text="${#temporals.format(comment.cmRegDt, 'yyyy.MM.dd HH:mm')}">작성일</span>
+                </div>
+
+                <!-- 삭제 버튼 -->
+                <th:block th:if="${comment != null and comment.userType != null and comment.cmWriteId != null}">
+                    <form th:if="${comment.userType == 1 and session.loginUser?.userId == comment.cmWriteId}"
+                          th:action="@{/board/comment/delete}" method="post">
+                        <input type="hidden" name="cmId" th:value="${comment.cmId}" />
+                        <input type="hidden" name="boardNum" th:value="${session.post.boardNum}" />
+                        <button type="button" class="board-delete-btn"
+                                th:attr="data-comment-id=${comment.cmId}, data-board-num=${session.post.boardNum}"
+                                data-bs-toggle="modal" data-bs-target="#deleteCommentModal">
+                            삭제
+                        </button>
+                    </form>
+                    <form th:if="${comment.userType == 2 and session.loginCompany?.coId == comment.cmWriteId}"
+                          th:action="@{/board/comment/delete}" method="post">
+                        <input type="hidden" name="cmId" th:value="${comment.cmId}" />
+                        <input type="hidden" name="boardNum" th:value="${session.post.boardNum}" />
+                        <button type="button" class="board-delete-btn"
+                                th:attr="data-comment-id=${comment.cmId}, data-board-num=${session.post.boardNum}"
+                                data-bs-toggle="modal" data-bs-target="#deleteCommentModal">
+                            삭제
+                        </button>
+                    </form>
+                </th:block>
+            </div>
+
+            <!-- 하단: 댓글 내용 -->
+            <div class="comment-content mt-2" th:text="${comment.cmContent}"></div>
+        </div>
+    </div>
+
+    <!-- 댓글 페이지네이션 -->
+    <!-- 왼쪽 화살표 -->
+    <div class="pagination" th:if="${session.commentCount > 0}">
+        <span th:if="${session.commentStartPage > session.commentPageBlock}">
+            <a th:href="@{/board/view/{id}(id=${session.post.boardNum}, commentPageNum=1)}" class="page-arrow">«</a>
+            <a th:href="@{/board/view/{id}(id=${session.post.boardNum}, commentPageNum=${session.commentStartPage - session.commentPageBlock})}" class="page-arrow">‹</a>
+        </span>
+
+        <!-- 페이지 숫자 -->
+        <span th:each="i : ${#numbers.sequence(session.commentStartPage, session.commentEndPage)}">
+            <span th:if="${i == session.currentCommentPage}" class="page-number active" th:text="${i}"></span>
+            <a th:if="${i != session.currentCommentPage}"
+               th:href="@{/board/view/{id}(id=${session.post.boardNum}, commentPageNum=${i})}"
+               class="page-number"
+               th:text="${i}">
+            </a>
+        </span>
+
+        <!-- 오른쪽 화살표 -->
+        <span th:if="${session.commentPageCount > session.commentEndPage}">
+            <a th:href="@{/board/view/{id}(id=${session.post.boardNum}, commentPageNum=${session.commentStartPage + session.commentPageBlock})}" class="page-arrow">›</a>
+            <a th:href="@{/board/view/{id}(id=${session.post.boardNum}, commentPageNum=${session.commentPageCount})}" class="page-arrow">»</a>
+        </span>
+    </div>
+
+    <!-- 다음글 또는 이전글로 이동 -->
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <div>
+                <!-- 다음글 제목 -->
+                <span style="font-size: 14px; color: #888;">
+                    ▲ 다음글
+                </span>
+
+                <!-- 다음글 제목 -->
+                <a th:if="${session.nextPost != null}"
+                   th:href="@{/board/view/{id}(id=${session.nextPost.boardNum})}"
+                   th:text="${session.nextPost.boardName}"
+                   style="color: #333">
+                </a>
+
+                <!-- 다음글 없을 시 비움 -->
+                <span th:if="${session.nextPost == null}"></span>
+            </div>
+
+            <!-- 구분선 -->
+            <hr style="width: 800px">
+
+            <div class="mt-2">
+                <!-- 이전글 -->
+                <span style="font-size: 14px; color: #888;">
+                    ▼ 이전글
+                </span>
+
+                <!-- 이전글 제목 -->
+                <a th:if="${session.prevPost != null}"
+                   th:href="@{/board/view/{id}(id=${session.prevPost.boardNum})}"
+                   th:text="${session.prevPost.boardName}"
+                   style="color: #333">
+                </a>
+
+                <!-- 이전글 없을 시 비움 -->
+                <span th:if="${session.prevPost == null}"></span>
+            </div>
+        </div>
+
+        <!-- 목록으로 돌아가기 버튼 -->
+        <div>
+            <a class="board-list-back-btn"
+               th:href="@{/board/main(pageNum=${session.boardListPageNum})}">
+                목록
+               </a>
+        </div>
+    </div>
+
+    <!-- 좋아요 스크립트 처리 -->
+    <script>
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const boardNum = btn.getAttribute('data-board-num');
+
+                fetch('/board/like', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ boardNum })
+                })
+                    .then(res => {
+                        if (!res.ok) throw new Error("서버 응답 오류: " + res.status);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (!('likeCnt' in data)) throw new Error("likeCnt 없음");
+
+                        const wrapper = btn.closest('.like-wrapper');
+                        const likeCountEl = wrapper.querySelector('.like-count');
+
+                        likeCountEl.textContent = data.likeCnt;
+
+                        btn.classList.remove('bi-hand-thumbs-up', 'bi-hand-thumbs-up-fill');
+                        wrapper.classList.remove('liked');
+
+                        if (data.liked) {
+                            btn.classList.add('bi-hand-thumbs-up-fill');
+                            wrapper.classList.add('liked');
+                        } else {
+                            btn.classList.add('bi-hand-thumbs-up');
+                        }
+
+                        btn.classList.add('like-bounce');
+                        setTimeout(() => btn.classList.remove('like-bounce'), 300);
+
+                        btn.disabled = true;
+                        setTimeout(() => btn.disabled = false, 1000);
+                    })
+                    .catch(err => {
+                        console.error('좋아요 처리 실패:', err);
+                    });
+            });
+        });
+    </script>
+
+   <!-- 좋아요 상태 초기화 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.querySelector('.like-btn');
+            const wrapper = btn.closest('.like-wrapper');
+            const boardNum = btn.getAttribute('data-board-num');
+
+            // 상태 초기화: 좋아요 했는지 체크
+            fetch(`/board/like/status?boardNum=${boardNum}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.liked) {
+                        btn.classList.remove('bi-hand-thumbs-up');
+                        btn.classList.add('bi-hand-thumbs-up-fill');
+                        wrapper.classList.add('liked');
+                    }
+                });
+        });
+    </script>
+
+    <!-- 디버깅용 코드 추가 -->
+        <div style="color: red;" th:if="${comment != null}">
+            댓글작성자ID: <span th:text="${comment.cmWriteId != null ? comment.cmWriteId : '없음'}"></span>,
+            로그인유저ID: <span th:text="${session.loginUser?.userId != null ? session.loginUser.userId : '없음'}"></span>,
+            로그인기업ID: <span th:text="${session.loginCompany?.coId != null ? session.loginCompany.coId : '없음'}"></span>,
+            댓글 userType: <span th:text="${comment.userType != null ? comment.userType : '없음'}"></span>
+        </div>
+    </div>
+</main>
+
+<!-- 게시글 삭제 확인 모달 -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+            <div class="modal-header justify-content-between px-4 py-3">
+                <h5 class="modal-title fw-bold text-dark m-0" id="deleteModalLabel">게시글 삭제</h5>
+                <button type="button" class="btn-close custom-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body text-center text-dark px-4">
+                정말로 이 게시글을 삭제하시겠습니까?
+            </div>
+            <div class="modal-footer border-0 justify-content-center py-3">
+                <form th:action="@{/board/delete}" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="boardNum" th:value="${session.post.boardNum}" />
+                    <button type="submit" class="board-delete-btn">삭제</button>
+                    <button type="button" class="board-cancel-btn" data-bs-dismiss="modal">취소</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 댓글 삭제 확인 모달 -->
+<div class="modal fade" id="deleteCommentModal" tabindex="-1" aria-labelledby="deleteCommentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal">
+            <div class="modal-header justify-content-between px-4 py-3">
+                <h5 class="modal-title fw-bold text-dark m-0" id="deleteCommentModalLabel">댓글 삭제</h5>
+                <button type="button" class="btn-close custom-close" data-bs-dismiss="modal" aria-label="닫기"></button>
+            </div>
+            <div class="modal-body text-center text-dark px-4">
+                정말로 이 댓글을 삭제하시겠습니까?
+            </div>
+            <div class="modal-footer border-0 justify-content-center py-3">
+                <form th:action="@{/board/comment/delete}" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="cmId" id="deleteCommentId" />
+                    <input type="hidden" name="boardNum" id="deleteBoardNum" />
+                    <button type="submit" class="board-delete-btn">삭제</button>
+                    <button type="button" class="board-cancel-btn" data-bs-dismiss="modal">취소</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 댓글 삭제 확인 모달 -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("[data-bs-target='#deleteCommentModal']").forEach(button => {
+            button.addEventListener("click", () => {
+                const commentId = button.getAttribute("data-comment-id");
+                const boardNum = button.getAttribute("data-board-num");
+                document.getElementById("deleteCommentId").value = commentId;
+                document.getElementById("deleteBoardNum").value = boardNum;
+            });
+        });
+    });
+</script>
+</body>
+</html>
